@@ -12,6 +12,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useList } from '../hooks/useList.js';
 import { saveWithPhoto } from '../utils/images.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 /** A list with optional add, edit and delete, driven by config/resources.js. */
 export default function ResourcePage({ resourceKey }) {
@@ -34,7 +35,7 @@ export default function ResourcePage({ resourceKey }) {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><h1>{resource.title}</h1><p>{resource.description}</p></div>
+        <div><SplitTitle>{resource.title}</SplitTitle><p>{resource.description}</p></div>
         {canManage && <button className="primary-button" onClick={() => setEditing({})}><Plus size={17} /> Add {resource.singular}</button>}
       </div>
       <ListPanel list={list} title={resource.title} columns={resource.columns} searchLabel={`Search ${resource.title.toLowerCase()}`}

@@ -6,6 +6,7 @@ import TradeActions from '../components/TradeActions.jsx';
 import { statusTabs, tradeColumns, tradeSide } from '../config/trade.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useList } from '../hooks/useList.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const copy = {
   rfqs: {
@@ -33,7 +34,7 @@ export default function TradeListPage({ type }) {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><h1>{title}</h1><p>{description}</p></div>
+        <div><SplitTitle>{title}</SplitTitle><p>{description}</p></div>
         {type === 'rfqs' && side === 'customer' && <Link className="primary-button" to="/rfqs/new"><Plus size={17} /> Request a quote</Link>}
         {side === 'supplier' && <Link className="secondary-button" to="/listings"><Plus size={17} /> Add products</Link>}
       </div>

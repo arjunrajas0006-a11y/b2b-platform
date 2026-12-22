@@ -1,10 +1,11 @@
 import PublicLayout from '../components/PublicLayout.jsx';
 import { photos } from '../config/photos.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 export default function PhotoCreditsPage() {
   return (
     <PublicLayout title="Photo credits">
-      <section className="page-hero"><div><h1>Photo credits</h1><p>Product photos are illustrations, not stock from a particular supplier. They are resized, and shown cropped on some screens.</p></div></section>
+      <section className="page-hero"><div><SplitTitle>Photo credits</SplitTitle><p>Product photos are illustrations, not stock from a particular supplier. They are resized, and shown cropped on some screens.</p></div></section>
       <section className="public-section">
         <ul className="credit-list">
           {Object.entries(photos).map(([name, photo]) => (

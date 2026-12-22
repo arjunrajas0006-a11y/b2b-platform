@@ -13,6 +13,7 @@ import { tradeColumns } from '../config/trade.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useLoad } from '../hooks/useLoad.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const nextStep = {
   DRAFT: (b) => (b.missing_documents.length ? 'Upload the required documents, then submit for verification.' : 'Ready to submit for verification.'),
@@ -38,7 +39,7 @@ export default function PortalDashboardPage({ kind }) {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><h1>Welcome, {user.name}</h1><p>{isBuyer ? 'What needs your attention, and your latest requests and orders.' : 'What needs your attention, and your latest enquiries and orders.'}</p></div>
+        <div><SplitTitle>Welcome, {user.name}</SplitTitle><p>{isBuyer ? 'What needs your attention, and your latest requests and orders.' : 'What needs your attention, and your latest enquiries and orders.'}</p></div>
         <div className="decision-actions">
           <ReportTools onRefresh={reload} loading={all.some((item) => item.loading)} />
           <Link className="primary-button" to={isBuyer ? '/rfqs/new' : '/listings'}><Plus size={17} /> {isBuyer ? 'Request a quote' : 'Add products'}</Link>

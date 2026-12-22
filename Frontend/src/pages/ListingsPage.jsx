@@ -17,6 +17,7 @@ import { useList } from '../hooks/useList.js';
 import { useLoad } from '../hooks/useLoad.js';
 import { fetchAllRows } from '../utils/exporting.js';
 import { saveWithPhoto } from '../utils/images.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const columns = [
   { key: 'image_url', label: 'Photo', type: 'photo' }, { key: 'product', label: 'Product' }, { key: 'grade', label: 'Grade' }, { key: 'price', label: 'Price before GST', type: 'money' },
@@ -57,7 +58,7 @@ export default function ListingsPage() {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><h1>Products & stock</h1><p>You receive an enquiry whenever a customer asks for a product you list. Stock goes down when you confirm an order.</p></div>
+        <div><SplitTitle>Products & stock</SplitTitle><p>You receive an enquiry whenever a customer asks for a product you list. Stock goes down when you confirm an order.</p></div>
         {companies.length > 0 && <button className="primary-button" onClick={() => setEditing({})} disabled={!products.data}><Plus size={17} /> Add product</button>}
       </div>
       {companies.length > 0 && !isVerified && (

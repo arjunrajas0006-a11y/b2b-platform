@@ -7,6 +7,7 @@ import ResourceForm from '../components/ResourceForm.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useList } from '../hooks/useList.js';
 import { formatMoney, titleCase } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const columns = [
   { key: 'order_number', label: 'Order' }, { key: 'customer', label: 'Customer' }, { key: 'supplier', label: 'Supplier' }, { key: 'amount', label: 'Amount', type: 'money' },
@@ -29,7 +30,7 @@ export default function PaymentsPage() {
   };
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Payments</h1><p>Check each reported payment against the bank statement before you confirm it.</p></div></div>
+      <div className="page-title-row"><div><SplitTitle>Payments</SplitTitle><p>Check each reported payment against the bank statement before you confirm it.</p></div></div>
       <ListPanel list={list} title="Payments" columns={columns} tabs={['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED'].map((status) => [status, titleCase(status)])}
         actions={(row) => <span className="row-buttons"><Link to={`/orders/${row.order_id}`}>Order</Link>{choices[row.status] && <button className="text-button" onClick={() => setDeciding(row)}>{row.status === 'PENDING' ? 'Check' : 'Refund'}</button>}</span>} />
       {deciding && (

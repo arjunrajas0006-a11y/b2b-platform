@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { rfqReport } from '../utils/reports.js';
 import { formatDay, formatMoney, formatQuantity } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const waiting = {
   DRAFT: 'This request is a draft. Suppliers cannot see it yet.',
@@ -57,7 +58,7 @@ export default function RfqDetailPage() {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><StatusPill status={rfq.status} /><h1>{rfq.number}</h1><p>{rfq.business || `Received by ${rfq.supplier}`}</p></div>
+        <div><StatusPill status={rfq.status} /><SplitTitle>{rfq.number}</SplitTitle><p>{rfq.business || `Received by ${rfq.supplier}`}</p></div>
         <div className="decision-actions">
           {rfq.order && <Link className="primary-button" to={`/orders/${rfq.order.id}`}>Open {rfq.order.number}</Link>}
           {rfq.can_edit && rfq.is_verified && <button className="primary-button" disabled={busy} onClick={() => act('submit')}>Send to suppliers</button>}

@@ -14,6 +14,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useLoad } from '../hooks/useLoad.js';
 import { businessReport } from '../utils/reports.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const labelOf = (type) => documentTypes.find((item) => item.value === type).label;
 
@@ -45,7 +46,7 @@ export default function BusinessDetailPage() {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><StatusPill status={business.status} /><h1>{business.legal_name}</h1></div>
+        <div><StatusPill status={business.status} /><SplitTitle>{business.legal_name}</SplitTitle></div>
         <div className="decision-actions">
           <ReportTools onRefresh={reload} loading={loading} report={() => businessReport(business)} />
           {business.is_editable && <Link className="secondary-button" to={`/businesses/${id}/edit`}><Edit3 size={16} /> Edit details</Link>}

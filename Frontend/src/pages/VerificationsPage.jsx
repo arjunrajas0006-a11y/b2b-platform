@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import ListPanel from '../components/ListPanel.jsx';
 import { useList } from '../hooks/useList.js';
 import { titleCase } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const statuses = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION', 'APPROVED', 'REJECTED', 'DRAFT'];
 const columns = [
@@ -13,7 +14,7 @@ export default function VerificationsPage() {
   const list = useList('/manage/verifications');
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Verifications</h1><p>Oldest submissions first.</p></div></div>
+      <div className="page-title-row"><div><SplitTitle>Verifications</SplitTitle><p>Oldest submissions first.</p></div></div>
       <ListPanel list={list} title="Verifications" columns={columns} tabs={statuses.map((status) => [status, titleCase(status)])} searchLabel="Search name, GSTIN or PAN"
         empty="No business has been submitted yet."
         filters={(

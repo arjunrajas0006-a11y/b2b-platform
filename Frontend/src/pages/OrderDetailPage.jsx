@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { orderReport } from '../utils/reports.js';
 import { dayFromNow, formatDate, formatDay, formatMoney, formatQuantity } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const steps = [
   ['SENT', 'Order placed'], ['SUPPLIER_CONFIRMED', 'Confirmed'], ['IN_FULFILMENT', 'Preparing'],
@@ -67,7 +68,7 @@ export default function OrderDetailPage() {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><StatusPill status={order.status} /><h1>{order.number}</h1><p>{order.customer} buys from {order.supplier}. <Link to={`/rfqs/${order.rfq_id}${order.side === 'supplier' ? `?business_id=${order.supplier_id}` : ''}`}>Quote request</Link></p></div>
+        <div><StatusPill status={order.status} /><SplitTitle>{order.number}</SplitTitle><p>{order.customer} buys from {order.supplier}. <Link to={`/rfqs/${order.rfq_id}${order.side === 'supplier' ? `?business_id=${order.supplier_id}` : ''}`}>Quote request</Link></p></div>
         <ReportTools onRefresh={reload} loading={loading} report={() => orderReport(order)} />
       </div>
 

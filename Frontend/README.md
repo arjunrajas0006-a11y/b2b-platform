@@ -23,6 +23,8 @@ Set `VITE_API_BASE_URL` in `.env` if the API is not on `http://127.0.0.1:5055/ap
 | `src/components/ListPanel.jsx`, `src/hooks/useList.js` | Every list: search, status tabs, refresh, PDF, Excel, pages |
 | `src/utils/exporting.js`, `src/utils/reports.js` | PDF and Excel files. An export holds every row that matches the filters, up to 5,000 |
 | `src/components/`, `src/pages/` | Shared parts and screens |
+| `src/styles.css` | Colours, fonts and layout. The colours are the variables at the top |
+| `src/effects.css`, `src/components/effects/` | Motion and hover effects: sliding titles (`SplitTitle`), scroll reveals (`Reveal`), counting numbers, opening screen, cursor ring, back-to-top |
 | `src/context/`, `src/hooks/` | Login state, notifications, data loading |
 
 To add a simple admin table, add an entry to `resources.js`, a route in `App.jsx` and an item in `navigation.js`.

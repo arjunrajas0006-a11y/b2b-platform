@@ -14,6 +14,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { titleCase } from '../utils/format.js';
 import { businessReport } from '../utils/reports.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const noteField = { name: 'note', label: 'Note to the business', type: 'textarea', maxLength: 2000, hint: 'Required when rejecting or requesting information. The business can read it.' };
 
@@ -26,7 +27,7 @@ export default function VerificationDetailPage() {
   return (
     <div className="page-stack">
       <div className="page-title-row">
-        <div><StatusPill status={business.status} /><h1>{business.legal_name}</h1></div>
+        <div><StatusPill status={business.status} /><SplitTitle>{business.legal_name}</SplitTitle></div>
         <div className="decision-actions">
           <ReportTools onRefresh={reload} loading={loading} report={() => businessReport(business)} />
           <Link className="secondary-button" to="/manage/verifications">All verifications</Link>
@@ -87,7 +88,7 @@ function ReviewPanel({ business, onChange }) {
       <ErrorNotice message={error} />
       <FormField field={noteField} value={note} onChange={setNote} disabled={busy} />
       <div className="decision-actions">
-        <button className="primary-button" onClick={() => decide('APPROVED')} disabled={busy}>Approve</button>
+        <button className="approve-button" onClick={() => decide('APPROVED')} disabled={busy}>Approve</button>
         <button className="secondary-button" onClick={() => decide('NEEDS_INFORMATION')} disabled={busy || !note.trim()}>Request information</button>
         <button className="danger-button" onClick={() => decide('REJECTED')} disabled={busy || !note.trim()}>Reject</button>
       </div>

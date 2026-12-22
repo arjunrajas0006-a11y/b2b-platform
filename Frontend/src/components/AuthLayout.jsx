@@ -1,5 +1,6 @@
 import MaterialPhoto from './MaterialPhoto.jsx';
 import PublicLayout from './PublicLayout.jsx';
+import SplitTitle from './effects/SplitTitle.jsx';
 
 const welcome = {
   photo: 'Long steel', title: 'Quotations, orders and deliveries in one place.',
@@ -21,7 +22,7 @@ export default function AuthLayout({ title, intro, aside = welcome, children }) 
         </aside>
         <div className="auth-form">
           <div className="login-form-wrap">
-            <div><h1>{title}</h1>{intro && <p className="muted">{intro}</p>}</div>
+            <div><SplitTitle>{title}</SplitTitle>{intro && <p className="muted">{intro}</p>}</div>
             {children}
           </div>
         </div>

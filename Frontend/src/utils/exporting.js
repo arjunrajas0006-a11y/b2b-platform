@@ -68,7 +68,7 @@ export async function downloadPdf({ title, facts = [], tables }) {
     }
     const numeric = Object.fromEntries(shown.map((c, i) => [i, c]).filter(([, c]) => ['money', 'quantity'].includes(c.type)).map(([i]) => [i, { halign: 'right' }]));
     autoTable(doc, {
-      ...shared, startY: top, theme: 'grid', headStyles: { fillColor: [29, 92, 135] }, columnStyles: numeric,
+      ...shared, startY: top, theme: 'grid', headStyles: { fillColor: [218, 43, 41] }, columnStyles: numeric,
       head: [shown.map((c, i) => ({ content: plain(c.label), styles: numeric[i] || {} }))],
       body: rows.length ? rows.map((row) => shown.map((c) => plain(asText(c, row[c.key], row)))) : [[{ content: 'No records', colSpan: shown.length }]],
     });
@@ -93,7 +93,7 @@ export async function downloadExcel({ title, facts = [], tables }) {
   for (const { heading, columns, rows } of tables) {
     const shown = printable(columns);
     if (heading) data.push([bold(heading)]);
-    data.push(shown.map((c) => ({ ...bold(c.label), backgroundColor: '#e4eef5' })));
+    data.push(shown.map((c) => ({ ...bold(c.label), backgroundColor: '#fdeeed' })));
     rows.forEach((row) => data.push(shown.map((c) => asCell(c, row[c.key], row))));
     data.push([]);
     shown.forEach((c, i) => {

@@ -8,6 +8,7 @@ import Spinner from '../components/Spinner.jsx';
 import { paymentTerms } from '../config/resources.js';
 import { useLoad } from '../hooks/useLoad.js';
 import { dayFromNow } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 let nextKey = 1;
 const newItem = (values) => ({ key: nextKey++, product_id: '', grade: '', quantity: '', ...values });
@@ -96,7 +97,7 @@ function RfqForm({ businesses, products, rfq, copied }) {
   const productOptions = products.map((p) => ({ value: p.id, label: p.label }));
   return (
     <form className="page-stack form-page" onSubmit={save}>
-      <div className="page-title-row"><div><h1>{rfq ? `Edit ${rfq.number}` : 'Request a quote'}</h1><p>Verified suppliers of these products receive your request. Your company name stays hidden until you place an order.</p></div></div>
+      <div className="page-title-row"><div><SplitTitle>{rfq ? `Edit ${rfq.number}` : 'Request a quote'}</SplitTitle><p>Verified suppliers of these products receive your request. Your company name stays hidden until you place an order.</p></div></div>
       {!isVerified && (
         <div className="inline-alert warning-alert">{business?.legal_name} is not verified yet. You can save this as a draft now and send it after the verification. <Link to={`/businesses/${business?.id}`}>Open {business?.legal_name}</Link></div>
       )}

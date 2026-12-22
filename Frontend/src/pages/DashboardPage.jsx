@@ -8,6 +8,7 @@ import { hasPermission } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { formatMoney } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const cards = [
   { key: 'pending_verifications', label: 'Pending verifications', icon: ClipboardCheck, to: '/manage/verifications', permission: 'businesses.view_all' },
@@ -44,7 +45,7 @@ export default function DashboardPage() {
   };
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Dashboard</h1></div><ReportTools onRefresh={() => { reload(); trade.reload(); }} loading={loading || trade.loading} report={report} disabled={!data} /></div>
+      <div className="page-title-row"><div><SplitTitle>Dashboard</SplitTitle></div><ReportTools onRefresh={() => { reload(); trade.reload(); }} loading={loading || trade.loading} report={report} disabled={!data} /></div>
       <ErrorNotice message={error || trade.error} onRetry={() => { reload(); trade.reload(); }} />
       {seesTrade && <><h2>Trade</h2><StatCards cards={tradeCards} data={trade.data} /></>}
       <h2>Businesses and accounts</h2>

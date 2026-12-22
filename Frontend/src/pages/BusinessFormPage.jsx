@@ -6,6 +6,7 @@ import Spinner from '../components/Spinner.jsx';
 import { businessFields } from '../config/resources.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 export default function BusinessFormPage() {
   const { id } = useParams();
@@ -32,7 +33,7 @@ function BusinessForm({ business }) {
   };
   return (
     <div className="page-stack form-page">
-      <div className="page-title-row"><div><h1>{business ? 'Edit business' : 'Add business'}</h1><p>You can upload documents after saving.</p></div></div>
+      <div className="page-title-row"><div><SplitTitle>{business ? 'Edit business' : 'Add business'}</SplitTitle><p>You can upload documents after saving.</p></div></div>
       <section className="panel">
         <ResourceForm fields={businessFields} record={business} onSubmit={submit} onCancel={() => navigate(-1)} submitLabel="Save and continue" />
       </section>

@@ -7,6 +7,7 @@ import { MAX_UPLOAD_MB } from '../config/app.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatDate, titleCase } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 const fields = [
   { name: 'name', label: 'Full name', type: 'text', required: true, autoComplete: 'name' },
@@ -22,7 +23,7 @@ export default function ProfilePage() {
   };
   return (
     <div className="page-stack narrow-page">
-      <div className="page-title-row"><div><h1>My profile</h1><p>Your photo and name are shown at the top of every page.</p></div></div>
+      <div className="page-title-row"><div><SplitTitle>My profile</SplitTitle><p>Your photo and name are shown at the top of every page.</p></div></div>
       <ProfilePhoto />
       <section className="panel"><ResourceForm fields={fields} record={user} onSubmit={submit} submitLabel="Save changes" /></section>
     </div>

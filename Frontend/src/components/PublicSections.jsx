@@ -3,15 +3,16 @@ import { Link } from 'react-router-dom';
 import { groupPath } from '../config/materials.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import MaterialPhoto from './MaterialPhoto.jsx';
+import Reveal from './effects/Reveal.jsx';
 
 /** Product groups as cards. Search results carry their own category; otherwise pass the one they belong to. */
 export function MaterialGrid({ groups, category: shared }) {
   return (
     <ul className="material-grid">
-      {groups.map((group) => {
+      {groups.map((group, index) => {
         const category = shared || group.category;
         return (
-          <li key={`${category.slug}-${group.name}`}>
+          <Reveal as="li" key={`${category.slug}-${group.name}`} delay={(index % 3) * 0.1}>
             <div className="card-photo">
               <MaterialPhoto name={group.name} />
               <span className="card-cue" aria-hidden="true">View products <ArrowRight size={16} /></span>
@@ -21,7 +22,7 @@ export function MaterialGrid({ groups, category: shared }) {
               <p>{group.items.join(', ')}</p>
               {!shared && <Link className="card-category" to={`/materials/${category.slug}`}>{category.name}</Link>}
             </div>
-          </li>
+          </Reveal>
         );
       })}
     </ul>

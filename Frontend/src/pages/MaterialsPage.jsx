@@ -4,6 +4,7 @@ import PublicLayout from '../components/PublicLayout.jsx';
 import { MaterialGrid, RegisterBand } from '../components/PublicSections.jsx';
 import SearchForm from '../components/SearchForm.jsx';
 import { categories, searchMaterials } from '../config/materials.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 /** /materials lists everything or the results of ?q=, /materials/:slug shows one category. */
 export default function MaterialsPage() {
@@ -21,7 +22,7 @@ export default function MaterialsPage() {
       <section className="page-hero">
         <div>
           {(category || term) && <Link to="/materials">All materials</Link>}
-          <h1>{title}</h1>
+          <SplitTitle>{title}</SplitTitle>
           <p>{category?.summary || 'The materials our buyers and suppliers deal in.'}</p>
         </div>
         {category && <MaterialPhoto name={category.cover} eager />}

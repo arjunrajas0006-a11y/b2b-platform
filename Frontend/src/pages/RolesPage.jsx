@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { titleCase } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 export default function RolesPage() {
   const { user } = useAuth();
@@ -34,7 +35,7 @@ export default function RolesPage() {
 
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Roles & permissions</h1><p>{canEdit ? 'Changes apply immediately to everyone with the role.' : 'Only a super admin can change permissions.'}</p></div>
+      <div className="page-title-row"><div><SplitTitle>Roles & permissions</SplitTitle><p>{canEdit ? 'Changes apply immediately to everyone with the role.' : 'Only a super admin can change permissions.'}</p></div>
         <ReportTools onRefresh={reload} loading={loading} report={() => ({ title: 'Roles and permissions', tables: [{
           columns: [{ key: 'description', label: 'Permission' }, ...data.roles.map((role) => ({ key: role.name, label: titleCase(role.name), type: 'boolean' }))],
           rows: data.permissions.map((p) => ({ description: p.description, ...Object.fromEntries(data.roles.map((role) => [role.name, role.permissions.includes(p.code)])) })),

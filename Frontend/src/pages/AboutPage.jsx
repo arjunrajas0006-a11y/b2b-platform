@@ -1,6 +1,8 @@
 import PublicLayout from '../components/PublicLayout.jsx';
 import { RegisterBand } from '../components/PublicSections.jsx';
 import { APP_NAME } from '../config/app.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
+import Reveal from '../components/effects/Reveal.jsx';
 
 const checks = [
   { title: 'Identity', text: 'Every business gives its PAN and uploads the card.' },
@@ -19,18 +21,18 @@ export default function AboutPage() {
     <PublicLayout title="About">
       <section className="page-hero">
         <div>
-          <h1>Know who you are dealing with</h1>
+          <SplitTitle>Know who you are dealing with</SplitTitle>
           <p>{APP_NAME} connects businesses that buy materials with businesses that supply them, and checks both sides first.</p>
         </div>
       </section>
       <section className="public-section split-section">
-        <h2 className="section-title">What we check</h2>
-        <dl className="check-list">{checks.map((check) => <div key={check.title}><dt>{check.title}</dt><dd>{check.text}</dd></div>)}</dl>
+        <SplitTitle as="h2" className="section-title">What we check</SplitTitle>
+        <dl className="check-list">{checks.map((check, index) => <Reveal key={check.title} delay={(index % 2) * 0.1}><dt>{check.title}</dt><dd>{check.text}</dd></Reveal>)}</dl>
       </section>
       <section className="public-section section-white">
-        <h2 className="section-title">Where the platform is today</h2>
+        <SplitTitle as="h2" className="section-title">Where the platform is today</SplitTitle>
         <div className="stage-grid">
-          {stages.map((stage) => <div key={stage.state}><h3>{stage.state}</h3><ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul></div>)}
+          {stages.map((stage, index) => <Reveal key={stage.state} delay={index * 0.1}><h3>{stage.state}</h3><ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul></Reveal>)}
         </div>
       </section>
       <RegisterBand />

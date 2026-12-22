@@ -9,6 +9,7 @@ import { hasPermission } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { formatMoney } from '../utils/format.js';
+import SplitTitle from '../components/effects/SplitTitle.jsx';
 
 /** /materials/:slug/:group, one product group such as long steel. */
 export default function MaterialGroupPage() {
@@ -27,14 +28,14 @@ export default function MaterialGroupPage() {
         <div className="group-photo"><MaterialPhoto name={group.name} eager /></div>
         <div className="group-copy">
           <nav className="breadcrumb" aria-label="Breadcrumb"><Link to="/materials">Materials</Link> / <Link to={`/materials/${slug}`}>{category.name}</Link></nav>
-          <h1>{group.name}</h1>
+          <SplitTitle>{group.name}</SplitTitle>
           <ul className="chip-list">{(products.data || group.items.map((name) => ({ name }))).map((item) => <li key={item.name}>{item.name}</li>)}</ul>
           <p className="muted">Ask for a quotation and verified suppliers reply with their price, delivery time and terms.</p>
           {canBuy && <Link className="primary-button group-cta" to="/rfqs/new">Request a quote</Link>}
         </div>
       </section>
       <section className="public-section price-section">
-        <h2 className="section-title">Products and prices</h2>
+        <SplitTitle as="h2" className="section-title">Products and prices</SplitTitle>
         <ErrorNotice message={products.error} onRetry={products.reload} />
         {products.data && (
           <div className="panel table-scroll">
@@ -56,7 +57,7 @@ export default function MaterialGroupPage() {
         <p className="muted material-note">Listed prices are before GST and freight and are only a guide. The supplier's quotation is what counts.</p>
       </section>
       <section className="public-section section-white">
-        <h2 className="section-title">More in {category.name.toLowerCase()}</h2>
+        <SplitTitle as="h2" className="section-title">More in {category.name.toLowerCase()}</SplitTitle>
         <MaterialGrid groups={category.groups.filter((item) => item !== group)} category={category} />
       </section>
       <RegisterBand />
