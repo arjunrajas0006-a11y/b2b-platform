@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, BadgeCheck, EyeOff, Scale, Truck } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import MaterialPhoto from '../components/MaterialPhoto.jsx';
 import PublicLayout from '../components/PublicLayout.jsx';
@@ -6,25 +7,31 @@ import { FaqList, MaterialGrid, RegisterBand } from '../components/PublicSection
 import SearchForm from '../components/SearchForm.jsx';
 import { APP_NAME } from '../config/app.js';
 import { faqs } from '../config/faqs.js';
+import { sides } from '../config/join.js';
 import { categories } from '../config/materials.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { formatMoney } from '../utils/format.js';
 
 const popular = ['TMT bars', 'Bulk bitumen', 'Methanol', 'PVC'];
 
-const sides = [
-  {
-    role: 'customer', title: 'Buying materials', action: 'Register as a customer',
-    steps: ['Create an account and verify your email', 'Add your business and get it verified', 'Request quotations and compare the offers', 'Accept one, then track delivery and payment'],
-  },
-  {
-    role: 'supplier', title: 'Supplying materials', action: 'Register as a supplier',
-    steps: ['Create an account and verify your email', 'Add your company and get it verified', 'List your products, prices and stock', 'Answer enquiries and fulfil orders'],
-  },
+const benefits = [
+  { icon: BadgeCheck, title: 'Checked businesses', text: 'We review PAN, GST and company documents before a business can trade.' },
+  { icon: Scale, title: 'Offers side by side', text: 'See price, GST, freight, delivery time and payment terms in one table.' },
+  { icon: EyeOff, title: 'Private until you order', text: 'Suppliers see what you need, not who you are, until you accept an offer.' },
+  { icon: Truck, title: 'Every step on record', text: 'Dispatch, tracking, delivery, invoice and payment stay with the order.' },
+];
+
+// A made-up comparison that shows what a customer sees. 10 MT, GST 18%.
+const example = [
+  { supplier: 'Supplier A', price: 50000, days: 7, terms: 'On delivery', lowest: true },
+  { supplier: 'Supplier B', price: 51200, days: 4, terms: 'On delivery' },
+  { supplier: 'Supplier C', price: 52300, days: 3, terms: 'Advance' },
 ];
 
 export default function PublicSite() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [category, setCategory] = useState(categories[0]);
   return (
     <PublicLayout>
       <section className="public-hero home-hero">
@@ -34,37 +41,43 @@ export default function PublicSite() {
           <SearchForm label="Search materials" onSearch={(term) => navigate(term ? `/materials?q=${encodeURIComponent(term)}` : '/materials')} />
           <p className="popular">Popular: {popular.map((term) => <Link key={term} to={`/materials?q=${encodeURIComponent(term)}`}>{term}</Link>)}</p>
         </div>
-        <div className="hero-tiles">
-          {categories.map((category) => (
-            <Link key={category.slug} to={`/materials/${category.slug}`} className="hero-tile">
-              <span className="card-photo"><MaterialPhoto name={category.cover} eager /></span><strong>{category.name} <ArrowRight size={16} /></strong>
-            </Link>
-          ))}
-        </div>
+        <ExampleQuotes />
       </section>
 
-      <section className="public-section">
-        <h2 className="section-title">Categories we serve</h2>
-        {categories.map((category) => (
-          <div key={category.slug} className="category-row">
-            <div className="category-intro">
-              <h3>{category.name}</h3>
-              <p>{category.summary}</p>
-              <Link className="arrow-link" to={`/materials/${category.slug}`}>View {category.name.toLowerCase()} <ArrowRight size={16} /></Link>
-            </div>
-            <MaterialGrid groups={category.groups} category={category} />
-          </div>
-        ))}
+      <section className="public-section categories-section">
+        <h2 className="section-title">What do you need?</h2>
+        <div className="category-tiles">
+          {categories.map((item) => (
+            <button key={item.slug} type="button" className="category-tile" aria-pressed={item === category} onClick={() => setCategory(item)}>
+              <MaterialPhoto name={item.cover} eager /><strong>{item.name}</strong>
+            </button>
+          ))}
+        </div>
+        <div className="category-heading">
+          <p>{category.summary}</p>
+          <Link className="arrow-link" to={`/materials/${category.slug}`}>View all {category.name.toLowerCase()} <ArrowRight size={16} /></Link>
+        </div>
+        <MaterialGrid key={category.slug} groups={category.groups} category={category} />
+      </section>
+
+      <section className="public-section section-steel">
+        <h2 className="section-title">Why trade here</h2>
+        <ul className="benefits">
+          {benefits.map(({ icon: Icon, title, text }) => <li key={title}><Icon size={26} strokeWidth={1.75} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>)}
+        </ul>
       </section>
 
       <section className="public-section section-white">
         <h2 className="section-title">How to join</h2>
         <div className="public-sides">
           {sides.map((side) => (
-            <article key={side.role} className="panel panel-body">
-              <h3>{side.title}</h3>
-              <ol>{side.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-              {!user && <Link className="secondary-button" to={`/register?role=${side.role}`}>{side.action}</Link>}
+            <article key={side.role} className="panel join-card">
+              <MaterialPhoto name={side.photo} />
+              <div>
+                <h3>{side.title}</h3>
+                <ol>{side.steps.map((step, index) => <li key={step}><span className="step-mark">{index + 1}</span>{step}</li>)}</ol>
+                {!user && <Link className="primary-button" to={`/register?role=${side.role}`}>{side.action}</Link>}
+              </div>
             </article>
           ))}
         </div>
@@ -79,5 +92,22 @@ export default function PublicSite() {
       </section>
       <RegisterBand />
     </PublicLayout>
+  );
+}
+
+function ExampleQuotes() {
+  return (
+    <figure className="example-quotes">
+      <figcaption><strong>TMT bars Fe 550D, 10 MT</strong><span>Example</span></figcaption>
+      <ul>
+        {example.map(({ supplier, price, days, terms, lowest }) => (
+          <li key={supplier} className={lowest ? 'lowest' : ''}>
+            <div><strong>{supplier}</strong><small>{days} days, {terms.toLowerCase()}</small></div>
+            <div><strong>{formatMoney(price * 10 * 1.18)}</strong><small>{lowest ? 'Lowest total' : 'with GST'}</small></div>
+          </li>
+        ))}
+      </ul>
+      <p>You choose the offer. Accepting it creates the purchase order.</p>
+    </figure>
   );
 }

@@ -12,8 +12,8 @@ const links = [
   { to: '/contact', label: 'Help & contact' },
 ];
 
-/** Header and footer for every page that does not need a login. */
-export default function PublicLayout({ title, children }) {
+/** Header and footer for every page that does not need a login. `compact` leaves out the footer's link lists. */
+export default function PublicLayout({ title, compact, children }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -41,9 +41,9 @@ export default function PublicLayout({ title, children }) {
           </span>
         </nav>
       </header>
-      <main>{children}</main>
-      <footer className="public-footer">
-        <div className="footer-columns">
+      <main className={compact ? 'fill' : undefined}>{children}</main>
+      <footer className={compact ? 'public-footer compact' : 'public-footer'}>
+        {!compact && <div className="footer-columns">
           {categories.map((category) => (
             <div key={category.slug}>
               <h2><Link to={`/materials/${category.slug}`}>{category.name}</Link></h2>
@@ -61,7 +61,7 @@ export default function PublicLayout({ title, children }) {
               {CONTACT.phone && <li><a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`}>{CONTACT.phone}</a></li>}
             </ul>
           </div>
-        </div>
+        </div>}
         <p>© {new Date().getFullYear()} {APP_NAME} · <Link to="/photo-credits">Photo credits</Link></p>
       </footer>
     </div>

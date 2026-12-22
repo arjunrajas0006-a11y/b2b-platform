@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import PhotoField from './PhotoField.jsx';
 
 export default function FormField({ field, value, error, onChange, disabled }) {
@@ -27,6 +28,8 @@ export default function FormField({ field, value, error, onChange, disabled }) {
         </select>
       ) : field.type === 'textarea' ? (
         <textarea {...common} rows={4} maxLength={field.maxLength} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />
+      ) : field.type === 'password' ? (
+        <PasswordInput {...common} value={value ?? ''} minLength={field.minLength} autoComplete={field.autoComplete} onChange={(event) => onChange(event.target.value)} />
       ) : (
         <input
           {...common} type={field.type} value={value ?? ''} placeholder={field.placeholder} inputMode={field.inputMode}
@@ -35,6 +38,18 @@ export default function FormField({ field, value, error, onChange, disabled }) {
         />
       )}
       {error ? <p className="field-error" id={`${id}-error`}>{error}</p> : field.hint && <p className="field-hint" id={`${id}-hint`}>{field.hint}</p>}
+    </div>
+  );
+}
+
+function PasswordInput(props) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="password-input">
+      <input {...props} type={shown ? 'text' : 'password'} spellCheck={false} autoCapitalize="none" />
+      <button type="button" className="icon-button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label="Show password" title={shown ? 'Hide password' : 'Show password'}>
+        {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   );
 }

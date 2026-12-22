@@ -42,10 +42,11 @@ export function AuthProvider({ children }) {
     [startSession],
   );
 
-  const logout = useCallback(async () => {
-    try { await api.post('/auth/logout'); }
-    catch { /* the local session ends either way */ }
-    finally { clearSession(); }
+  /** Ends the session on screen at once. The server cancels the token in the background. */
+  const logout = useCallback(() => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    clearSession();
+    if (token) api.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
   }, [clearSession]);
 
   const value = useMemo(

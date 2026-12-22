@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, LockKeyhole, LogOut, Menu, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -18,8 +19,8 @@ export default function Topbar({ onMenu }) {
     return () => window.removeEventListener('keydown', close);
   }, [menuOpen]);
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    flushSync(logout); // first leave the page, so the next login does not return to it
     navigate('/login', { replace: true });
   };
 

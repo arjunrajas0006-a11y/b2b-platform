@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { ShoppingCart, Store } from 'lucide-react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import AuthLayout from '../components/AuthLayout.jsx';
 import ResourceForm from '../components/ResourceForm.jsx';
 import VerifyEmailForm from '../components/VerifyEmailForm.jsx';
+import { sides } from '../config/join.js';
 import { homePath } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const fields = (role) => [
-  { name: 'role', label: 'I want to', type: 'select', required: true, defaultValue: role, options: [{ value: 'customer', label: 'Buy materials (customer)' }, { value: 'supplier', label: 'Sell materials (supplier)' }] },
+const icons = { customer: ShoppingCart, supplier: Store };
+
+const fields = [
   { name: 'name', label: 'Full name', type: 'text', required: true, autoComplete: 'name' },
   { name: 'email', label: 'Work email', type: 'email', required: true, autoComplete: 'username' },
   { name: 'mobile', label: 'Mobile number', type: 'tel', required: true, autoComplete: 'tel' },
@@ -17,22 +20,35 @@ const fields = (role) => [
 
 export default function RegisterPage() {
   const { user } = useAuth();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [account, setAccount] = useState(null);
-  const role = params.get('role') === 'supplier' ? 'supplier' : 'customer';
+  const side = sides.find((item) => item.role === params.get('role')) || sides[0];
+  const aside = { photo: side.photo, title: side.title, points: side.steps, ordered: true };
 
   if (user) return <Navigate to={homePath(user)} replace />;
   if (account) {
-    return <AuthLayout title="Verify your email" intro={`We sent a 6-digit code to ${account.email}.`}><VerifyEmailForm {...account} /></AuthLayout>;
+    return <AuthLayout aside={aside} title="Verify your email" intro={`We sent a 6-digit code to ${account.email}.`}><VerifyEmailForm {...account} /></AuthLayout>;
   }
   const submit = async (values) => {
-    await api.post('/auth/register', values);
+    await api.post('/auth/register', { ...values, role: side.role });
     setAccount({ email: values.email, password: values.password });
   };
   return (
-    <AuthLayout title="Create your account">
-      <ResourceForm fields={fields(role)} onSubmit={submit} submitLabel="Create account" />
-      <p className="auth-links"><Link to="/login">Already registered? Log in</Link></p>
+    <AuthLayout aside={aside} title="Create your account">
+      <fieldset className="role-choice">
+        <legend>I want to</legend>
+        {sides.map(({ role, verb, hint }) => {
+          const Icon = icons[role];
+          return (
+            <label key={role}>
+              <input type="radio" name="role" value={role} checked={role === side.role} onChange={() => setParams({ role }, { replace: true })} />
+              <Icon size={22} aria-hidden="true" /><strong>{verb} materials</strong><small>{hint}</small>
+            </label>
+          );
+        })}
+      </fieldset>
+      <ResourceForm fields={fields} onSubmit={submit} submitLabel="Create account" />
+      <p className="auth-switch">Already registered? <Link to="/login">Log in</Link></p>
     </AuthLayout>
   );
 }

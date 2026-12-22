@@ -16,8 +16,10 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Only requests that carried a token can lose a session; a wrong password is also a 401.
-    if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+    // Only a request with the current token can lose the session. A wrong password is also a 401,
+    // and a late answer to an old token must not end a new session.
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (error.response?.status === 401 && token && error.config?.headers?.Authorization === `Bearer ${token}`) {
       window.dispatchEvent(new Event(SESSION_EXPIRED));
     }
     return Promise.reject(error);

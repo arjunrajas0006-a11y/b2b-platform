@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, g
 from flask_jwt_extended import create_access_token, get_jwt
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -160,11 +161,12 @@ def logout():
     claims = get_jwt()
     now = datetime.now(timezone.utc)
     TokenBlocklist.query.filter(TokenBlocklist.expires_at < now).delete()
-    db.session.add(TokenBlocklist(
+    # Several clicks can send the same logout at the same time; only the first one adds the row.
+    db.session.execute(insert(TokenBlocklist).values(
         jti=claims["jti"],
         user_id=g.current_user.id,
         expires_at=datetime.fromtimestamp(claims["exp"], tz=timezone.utc),
-    ))
+    ).on_conflict_do_nothing(index_elements=["jti"]))
     db.session.commit()
     return success(None, "Logout successful")
 

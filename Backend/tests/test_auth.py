@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from threading import Barrier
 
 from app.extensions import db, limiter
 from app.models.base import utcnow
@@ -24,6 +26,21 @@ def test_register_verify_login_logout(api, outbox):
     assert me.get("/auth/me")[0] == 200
     assert me.post("/auth/logout")[0] == 200
     assert me.get("/auth/me")[0] == 401
+
+
+def test_logout_clicked_several_times(app, api, outbox):
+    api.post("/auth/register", SIGNUP)
+    _, body = api.post("/auth/verify-email", {**LOGIN, "code": code_from(outbox[0])})
+    headers = {"Authorization": f"Bearer {body['data']['access_token']}"}
+    start = Barrier(6)
+
+    def logout(_):
+        start.wait()
+        return app.test_client().post("/api/v1/auth/logout", headers=headers).status_code
+
+    with ThreadPoolExecutor(6) as pool:
+        codes = set(pool.map(logout, range(6)))
+    assert 200 in codes and codes <= {200, 401}
 
 
 def test_cannot_self_register_as_staff(api):

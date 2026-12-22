@@ -45,7 +45,8 @@ export default function LoginPage() {
         <FormField field={passwordField} value={password} onChange={setPassword} disabled={busy} />
         <button className="primary-button" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
-      <p className="auth-links"><Link to="/forgot-password">Forgot password?</Link><Link to="/register">Create an account</Link></p>
+      <p className="auth-links"><Link to="/forgot-password">Forgot password?</Link></p>
+      <p className="auth-switch">New here? <Link to="/register">Create an account</Link></p>
     </AuthLayout>
   );
 }

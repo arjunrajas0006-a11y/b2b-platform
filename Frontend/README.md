@@ -17,6 +17,7 @@ Set `VITE_API_BASE_URL` in `.env` if the API is not on `http://127.0.0.1:5055/ap
 | `src/config/navigation.js` | Sidebar items and who sees them |
 | `src/config/resources.js` | Form fields and columns for `ResourcePage` tables, and the buttons and forms of an order |
 | `src/config/materials.js`, `src/config/photos.js` | Public product groups and their photos (files in `public/products/`) |
+| `src/config/join.js` | Buy and Sell steps on the home and register pages |
 | `src/utils/images.js` | Photo upload and Cloudinary photo sizes |
 | `src/config/portal.js`, `src/config/trade.js` | Cards and first steps on the customer and supplier home, columns of requests and orders |
 | `src/components/ListPanel.jsx`, `src/hooks/useList.js` | Every list: search, status tabs, refresh, PDF, Excel, pages |
