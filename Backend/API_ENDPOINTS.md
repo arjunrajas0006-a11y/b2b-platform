@@ -12,32 +12,38 @@ Failure: `{"success": false, "message": "...", "errors": {"field": "..."}, "code
 | POST | `/auth/forgot-password`, `/auth/reset-password` | public |
 | GET / POST | `/auth/me`, `/auth/logout` | logged in |
 | GET, PUT | `/user/profile` | logged in |
+| PUT, DELETE | `/user/profile/photo` (multipart: `image`) | logged in |
 | POST | `/user/change-password` | logged in |
 | GET, POST | `/businesses` | `businesses.own` |
 | GET, PUT | `/businesses/<id>` | `businesses.own`, member |
+| DELETE | `/businesses/<id>` (drafts without products or requests) | `businesses.own`, member |
 | POST | `/businesses/<id>/submit` | `businesses.own`, member |
 | POST | `/businesses/<id>/documents` (multipart: `type`, `file`) | `businesses.own`, member |
 | GET | `/businesses/<id>/documents/<id>/download` | `businesses.own`, member |
 | DELETE | `/businesses/<id>/documents/<id>` | `businesses.own`, member |
 | GET | `/dashboard/summary` | `dashboard.view` |
+| GET | `/dashboard/customer`, `/dashboard/supplier` | own figures, see `portal.py` |
 | GET | `/dashboard/trade` | `trade.view_all` |
 | GET | `/notifications` | logged in |
 | POST | `/notifications/read` | logged in |
 | GET | `/catalogue/products` (`category`, `group`, `search`) | public |
 | GET, POST, PUT | `/catalogue/manage/products`, `/catalogue/manage/products/<id>` | `catalogue.manage` |
 | GET, POST, PUT | `/listings`, `/listings/<id>` | `trade.sell`, member |
+| DELETE | `/catalogue/manage/products/<id>` (only if never used) | `catalogue.manage` |
 | PUT, DELETE | `/catalogue/manage/products/<id>/image` (multipart: `image`) | `catalogue.manage` |
+| DELETE | `/listings/<id>` (only if not in a quotation) | `trade.sell`, member |
 | PUT, DELETE | `/listings/<id>/image` (multipart: `image`) | `trade.sell`, member |
 | GET | `/listings/<id>/movements` | `trade.sell`, member |
-| GET | `/rfqs` (`status`, `page`), `/rfqs/<id>` (`business_id` for suppliers) | `trade.buy`, `trade.sell` or `trade.view_all` |
+| GET | `/rfqs` (`status`, `search`, `page`), `/rfqs/<id>` (`business_id` for suppliers) | `trade.buy`, `trade.sell` or `trade.view_all` |
 | POST, PUT | `/rfqs`, `/rfqs/<id>` (`submit: true` sends it) | `trade.buy`, member |
+| DELETE | `/rfqs/<id>` (drafts) | `trade.buy`, member |
 | POST | `/rfqs/<id>/submit`, `/rfqs/<id>/cancel` | `trade.buy`, member |
 | GET, POST | `/rfqs/<id>/suppliers`, `/rfqs/<id>/invites` | `trade.manage` |
 | PUT | `/rfqs/<id>/quotation` | `trade.sell`, invited |
 | POST | `/rfqs/<id>/withdraw`, `/rfqs/<id>/decline` | `trade.sell`, invited |
 | POST | `/rfqs/<id>/quotations/<id>/messages` (`body`) | customer or that supplier |
 | POST | `/rfqs/<id>/quotations/<id>/accept` (`revision`) | `trade.buy`, member |
-| GET | `/orders` (`status`, `page`), `/orders/<id>` | a party to the order, or `trade.view_all` |
+| GET | `/orders` (`status`, `search`, `page`), `/orders/<id>` | a party to the order, or `trade.view_all` |
 | POST | `/orders/<id>/confirm`, `reject`, `start`, `dispatch`, `track`, `invoice` | the supplier |
 | POST | `/orders/<id>/deliver`, `payments` | the customer |
 | POST | `/orders/<id>/cancel`, `documents` | see `actions` in the order |

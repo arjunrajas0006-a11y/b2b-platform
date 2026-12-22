@@ -50,7 +50,7 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:PASSWORD@localhost:5432/
 | `app/__init__.py`, `config.py`, `extensions.py` | Application factory, settings, Flask extensions |
 | `app/models/` | Tables. `status.py` records status changes; `business.py`, `rfq.py` and `order.py` hold the allowed ones; `roles.py` the permissions |
 | `app/api/v1/<area>/` | Endpoints: `auth`, `user`, `business`, `catalogue`, `trade`, `notifications`, `dashboard`, `manage` |
-| `app/utils/` | Responses, permission checks, validation, private uploads, Cloudinary photos, email, audit, money, notifications |
+| `app/utils/` | Responses, permission checks, validation, private uploads, Cloudinary photos, matching requests to suppliers, email, audit, money, notifications |
 | `migrations/` | After changing a model: `flask --app run db migrate -m "..."`, read the file, then `db upgrade` |
 | `scripts/` | Role and product seeding, first admin |
 
@@ -63,7 +63,8 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:PASSWORD@localhost:5432/
 - Calculate every amount in the backend with `Decimal` (`app/utils/money.py`), never from numbers sent by the browser.
 - Change stock only together with a `StockMovement`.
 - Raise `RuleError` when a business rule is broken; it rolls back and returns the message.
-- Public product photos go to Cloudinary through `app/utils/cloudinary_utils.py`. Private documents never do.
+- Drafts and listings may be prepared before verification (`own_business`). Everything another business can see needs `require_approved`.
+- Product and profile photos go to Cloudinary through `app/utils/cloudinary_utils.py`. Private documents never do.
 - Private documents are stored in `stored_files`. Never return `storage_key`, and read content only through `uploads.py`.
 
 ## Production notes

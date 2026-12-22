@@ -1,13 +1,11 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
-import DataTable from '../components/DataTable.jsx';
-import ErrorNotice from '../components/ErrorNotice.jsx';
+import ListPanel from '../components/ListPanel.jsx';
 import Modal from '../components/Modal.jsx';
-import Pagination from '../components/Pagination.jsx';
 import ResourceForm from '../components/ResourceForm.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { useLoad } from '../hooks/useLoad.js';
+import { useList } from '../hooks/useList.js';
 import { formatMoney, titleCase } from '../utils/format.js';
 
 const columns = [
@@ -21,31 +19,19 @@ const choices = {
 
 export default function PaymentsPage() {
   const toast = useToast();
-  const [params, setParams] = useSearchParams({ status: 'PENDING' });
-  const filters = Object.fromEntries([...params].filter(([, value]) => value));
+  const list = useList('/payments', { status: 'PENDING' });
   const [deciding, setDeciding] = useState(null);
-  const { data, meta, loading, error, reload } = useLoad('/payments', filters);
   const decide = async (values) => {
     await api.post(`/payments/${deciding.id}/decision`, values);
     setDeciding(null);
     toast('Payment updated');
-    await reload();
+    await list.reload();
   };
   return (
     <div className="page-stack">
       <div className="page-title-row"><div><h1>Payments</h1><p>Check each reported payment against the bank statement before you confirm it.</p></div></div>
-      <ErrorNotice message={error} onRetry={reload} />
-      <section className="panel">
-        <div className="table-toolbar">
-          <select aria-label="Status" value={params.get('status') || ''} onChange={(event) => setParams({ status: event.target.value })}>
-            <option value="">All payments</option>
-            {['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED'].map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
-          </select>
-        </div>
-        <DataTable rows={data} columns={columns} loading={loading} emptyText="No payments with this status"
-          actions={(row) => <span className="row-buttons"><Link to={`/orders/${row.order_id}`}>Order</Link>{choices[row.status] && <button className="text-button" onClick={() => setDeciding(row)}>{row.status === 'PENDING' ? 'Check' : 'Refund'}</button>}</span>} />
-        <Pagination meta={meta} onPage={(page) => setParams({ ...Object.fromEntries(params), page: String(page) })} />
-      </section>
+      <ListPanel list={list} title="Payments" columns={columns} tabs={['PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED'].map((status) => [status, titleCase(status)])}
+        actions={(row) => <span className="row-buttons"><Link to={`/orders/${row.order_id}`}>Order</Link>{choices[row.status] && <button className="text-button" onClick={() => setDeciding(row)}>{row.status === 'PENDING' ? 'Check' : 'Refund'}</button>}</span>} />
       {deciding && (
         <Modal title={`${formatMoney(deciding.amount)}, reference ${deciding.reference}`} onClose={() => setDeciding(null)}>
           <ResourceForm onSubmit={decide} onCancel={() => setDeciding(null)} submitLabel="Save" fields={[

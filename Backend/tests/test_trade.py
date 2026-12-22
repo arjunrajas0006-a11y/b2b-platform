@@ -156,7 +156,6 @@ def test_outsiders_and_competitors_see_nothing(market, make_trader, make_user):
     for client in (rival, stranger):
         assert client.get(m.path)[0] == 404
         assert client.get("/rfqs")[1]["data"] == []
-    rival.post("/listings", listing_data(rival, m.product))
     order = place_order(m)
     for client in (rival, stranger):
         assert client.get(order)[0] == 404
@@ -187,11 +186,20 @@ def test_suppliers_do_not_see_the_customer_or_other_offers(make_trader, product)
     assert "order" in first.get(path)[1]["data"]
 
 
-def test_unverified_businesses_cannot_trade(make_trader, product):
+def test_unverified_businesses_can_only_prepare(api, make_trader, product):
     customer = make_trader("customer", status="DRAFT")
     supplier = make_trader("supplier", status="SUBMITTED")
     assert customer.post("/rfqs", rfq_data(customer, product))[0] == 403
-    assert supplier.post("/listings", listing_data(supplier, product))[0] == 403
+    status, body = customer.post("/rfqs", rfq_data(customer, product, submit=False))  # preparing is fine
+    assert status == 201 and not body["data"]["is_verified"]
+    assert customer.post(f"/rfqs/{body['data']['id']}/submit")[0] == 403
+    assert supplier.post("/listings", listing_data(supplier, product))[0] == 201
+    assert api.get("/catalogue/products")[1]["data"][0]["supplier_count"] == 0  # not public before verification
+    buyer = make_trader("customer", "buyer@example.com")
+    assert buyer.post("/rfqs", rfq_data(buyer, product))[1]["data"]["status"] == "OPEN"
+    assert supplier.get("/rfqs")[1]["data"] == []
+    refused = make_trader("supplier", "refused@example.com", status="REJECTED")
+    assert refused.post("/listings", listing_data(refused, product))[0] == 403
 
 
 def test_staff_invite_a_supplier_when_none_matches(make_trader, make_user, product):

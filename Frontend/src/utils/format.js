@@ -39,3 +39,11 @@ export function formatQuantity(value, unit) {
 export function dayFromNow(days = 0) {
   return new Date(Date.now() + (days * 24 + 5.5) * 3600 * 1000).toISOString().slice(0, 10);
 }
+
+/** Audit details as one line. */
+export function describe(details) {
+  return Object.entries(details || {})
+    .filter(([, value]) => value !== null)
+    .map(([key, value]) => `${titleCase(key)}: ${Array.isArray(value) ? value.join(', ') || 'none' : value}`)
+    .join(' · ');
+}

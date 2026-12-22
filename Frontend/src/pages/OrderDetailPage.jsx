@@ -6,12 +6,14 @@ import { BusinessHistory } from '../components/BusinessSummary.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import Modal from '../components/Modal.jsx';
 import OrderDocuments from '../components/OrderDocuments.jsx';
+import ReportTools from '../components/ReportTools.jsx';
 import ResourceForm from '../components/ResourceForm.jsx';
 import Spinner from '../components/Spinner.jsx';
 import StatusPill from '../components/StatusPill.jsx';
 import { orderActions } from '../config/resources.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
+import { orderReport } from '../utils/reports.js';
 import { dayFromNow, formatDate, formatDay, formatMoney, formatQuantity } from '../utils/format.js';
 
 const steps = [
@@ -36,7 +38,7 @@ const guidance = {
 
 export default function OrderDetailPage() {
   const { id } = useParams();
-  const { data: order, error, reload, setData } = useLoad(`/orders/${id}`);
+  const { data: order, loading, error, reload, setData } = useLoad(`/orders/${id}`);
   const toast = useToast();
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -66,6 +68,7 @@ export default function OrderDetailPage() {
     <div className="page-stack">
       <div className="page-title-row">
         <div><StatusPill status={order.status} /><h1>{order.number}</h1><p>{order.customer} buys from {order.supplier}. <Link to={`/rfqs/${order.rfq_id}${order.side === 'supplier' ? `?business_id=${order.supplier_id}` : ''}`}>Quote request</Link></p></div>
+        <ReportTools onRefresh={reload} loading={loading} report={() => orderReport(order)} />
       </div>
 
       {order.status !== 'CANCELLED' && (

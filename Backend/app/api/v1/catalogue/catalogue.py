@@ -6,8 +6,9 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models.business import APPROVED, Business
 from app.models.catalogue import CATEGORIES, UNITS, Listing, Product
+from app.models.rfq import RfqItem
 from app.utils import audit
-from app.utils.cloudinary_utils import remove_record_image, save_record_image
+from app.utils.cloudinary_utils import delete_image, remove_record_image, save_record_image
 from app.utils.decorators import permission_required
 from app.utils.errors import RuleError, invalid
 from app.utils.fields import read_choice, read_text
@@ -79,6 +80,20 @@ def delete_product_image(product_id):
     product = db.get_or_404(Product, product_id)
     remove_record_image(product)
     return success(product.to_dict(), "Photo removed")
+
+
+@bp.delete("/manage/products/<int:product_id>")
+@permission_required("catalogue.manage")
+def delete_product(product_id):
+    product = db.get_or_404(Product, product_id)
+    if any(model.query.filter_by(product_id=product.id).first() for model in (Listing, RfqItem)):
+        raise RuleError("This product is used in listings or requests. Edit it and make it unavailable instead.")
+    photo = product.image_public_id
+    audit.record("product.deleted", "product", product.id, name=product.label)
+    db.session.delete(product)
+    db.session.commit()
+    delete_image(photo)
+    return success({"id": product_id}, "Product deleted")
 
 
 def _save(product, action, status):

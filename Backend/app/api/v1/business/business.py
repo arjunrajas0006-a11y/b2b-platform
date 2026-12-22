@@ -3,9 +3,12 @@ from flask import Blueprint, g, request
 
 from app.extensions import db
 from app.models.base import utcnow
-from app.models.business import DOCUMENT_TYPES, SUBMITTED, Business, BusinessDocument, BusinessMember
+from app.models.business import DOCUMENT_TYPES, DRAFT, SUBMITTED, Business, BusinessDocument, BusinessMember
+from app.models.catalogue import Listing
+from app.models.rfq import Rfq
 from app.utils import audit
 from app.utils.decorators import permission_required
+from app.utils.notify import commit, notify_staff
 from app.utils.responses import failure, success
 from app.utils.uploads import delete_document, save_document, send_document
 from app.utils.validators import clean_business, json_body, valid_kind
@@ -84,6 +87,22 @@ def update_business(business_id):
     return success(business.to_dict(detail=True), "Business profile saved")
 
 
+@bp.delete("/<int:business_id>")
+@permission_required("businesses.own")
+def delete_business(business_id):
+    business = _get_mine(business_id, lock=True)
+    if business.status != DRAFT:
+        return failure("Only a business that was never submitted can be deleted.", 409)
+    if any(model.query.filter_by(business_id=business.id).first() for model in (Listing, Rfq)):
+        return failure("Delete its products or draft requests first.", 409)
+    for document in business.documents:
+        delete_document(document.storage_key)
+    audit.record("business.deleted", "business", business.id, name=business.legal_name)
+    db.session.delete(business)
+    db.session.commit()
+    return success({"id": business_id}, "Business deleted")
+
+
 @bp.post("/<int:business_id>/submit")
 @permission_required("businesses.own")
 def submit_business(business_id):
@@ -96,7 +115,8 @@ def submit_business(business_id):
     business.change_status(SUBMITTED, g.current_user)
     business.submitted_at = utcnow()
     audit.record("business.submitted", "business", business.id)
-    db.session.commit()
+    notify_staff("verifications.review", f"{business.legal_name} asks for verification", f"/manage/verifications/{business.id}")
+    commit()
     return success(business.to_dict(detail=True), "Submitted for verification")
 
 

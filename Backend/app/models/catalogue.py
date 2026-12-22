@@ -1,23 +1,11 @@
 from app.extensions import db
-from app.models.base import BaseModel, utcnow
+from app.models.base import BaseModel, HasImage, utcnow
 
 UNITS = ("MT", "KG", "Litre", "Piece", "Pair", "Metre")
 # The slugs match the public site (Frontend/src/config/materials.js).
 CATEGORIES = {
     "metals": "Metals", "chemicals": "Chemicals", "apparel": "Apparel", "processed-food": "Processed food",
 }
-
-
-class HasImage:
-    """One photo on Cloudinary. Change it only through `app/utils/cloudinary_utils.py`."""
-
-    image_url = db.Column(db.String(500))
-    image_public_id = db.Column(db.String(255))  # never sent to the client
-
-    def to_dict(self):
-        result = super().to_dict()
-        del result["image_public_id"]
-        return result
 
 
 class Product(HasImage, BaseModel):

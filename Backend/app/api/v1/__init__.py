@@ -5,6 +5,7 @@ from app.api.v1.business.business import bp as business_bp
 from app.api.v1.catalogue.catalogue import bp as catalogue_bp
 from app.api.v1.catalogue.listings import bp as listings_bp
 from app.api.v1.dashboard.dashboard import bp as dashboard_bp
+from app.api.v1.dashboard import portal  # noqa: F401 (adds its routes to dashboard_bp)
 from app.api.v1.manage import bp as manage_bp
 from app.api.v1.notifications.notifications import bp as notifications_bp
 from app.api.v1.trade.orders import bp as orders_bp

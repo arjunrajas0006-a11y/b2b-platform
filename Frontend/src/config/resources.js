@@ -44,6 +44,7 @@ export const resources = {
     description: 'What customers can request and suppliers can list. Use the same group names as the public site.',
     managePermission: 'catalogue.manage',
     canEditRow: () => true,
+    canDelete: true,
     fields: () => [
       { name: 'category', label: 'Category', type: 'select', required: true, options: categories.map((c) => ({ value: c.slug, label: c.name })) },
       text('group_name', 'Group', { required: true, maxLength: 80, placeholder: 'Long steel' }),

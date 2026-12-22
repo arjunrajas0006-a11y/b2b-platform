@@ -1,4 +1,4 @@
-"""Public product photos on Cloudinary.
+"""Product and profile photos on Cloudinary.
 
 Do not use this for KYC, invoice or other private documents: those stay in `uploads.py`.
 """
@@ -12,6 +12,8 @@ from app.utils import audit
 from app.utils.errors import RuleError, invalid
 from app.utils.uploads import read_upload
 
+PHOTO = {"width": 1600, "height": 1600, "crop": "limit"}
+PROFILE_PHOTO = {"width": 400, "height": 400, "crop": "fill", "gravity": "face"}  # square, centred on the face
 TIMEOUT = 25  # seconds; the frontend waits longer than this
 FAILURES = (cloudinary.exceptions.Error, urllib3.exceptions.HTTPError)
 
@@ -27,7 +29,7 @@ def _credentials():
     return values
 
 
-def upload_image(file_storage, folder):
+def upload_image(file_storage, folder, transformation=PHOTO):
     """Check and upload one photo. Returns its `image_url` and `image_public_id`."""
     credentials = _credentials()
     try:
@@ -38,7 +40,7 @@ def upload_image(file_storage, folder):
         result = cloudinary.uploader.upload(
             content, resource_type="image", folder=f"{current_app.config['CLOUDINARY_FOLDER']}/{folder}",
             # Stored at a sensible size. Re-encoding also removes camera data such as the GPS position.
-            transformation={"width": 1600, "height": 1600, "crop": "limit"}, timeout=TIMEOUT, **credentials,
+            transformation=transformation, timeout=TIMEOUT, **credentials,
         )
     except cloudinary.exceptions.BadRequest:
         invalid({"image": "This photo could not be read. Try another file"})
@@ -58,9 +60,9 @@ def delete_image(public_id):
         current_app.logger.warning("Cloudinary photo %s was not deleted: %s", public_id, error)
 
 
-def save_record_image(record, folder):
-    """Set the photo of a product or listing from the request's `image` file, and delete the previous one."""
-    image = upload_image(request.files.get("image"), folder)
+def save_record_image(record, folder, transformation=PHOTO):
+    """Set the photo of a product, listing or user from the request's `image` file, and delete the previous one."""
+    image = upload_image(request.files.get("image"), folder, transformation)
     try:
         _change(record, **image)
     except Exception:
@@ -71,6 +73,14 @@ def save_record_image(record, folder):
 
 def remove_record_image(record):
     _change(record, image_url=None, image_public_id=None)
+
+
+def save_profile_photo(user):
+    save_record_image(user, "profiles", PROFILE_PHOTO)
+
+
+def remove_profile_photo(user):
+    remove_record_image(user)
 
 
 def _change(record, image_url, image_public_id):

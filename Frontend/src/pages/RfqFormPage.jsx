@@ -32,34 +32,41 @@ export default function RfqFormPage() {
   const { id } = useParams();
   const businesses = useLoad('/businesses');
   const products = useLoad('/catalogue/products');
-  const rfq = useLoad(id ? `/rfqs/${id}` : null);
+  const [params] = useSearchParams();
+  const source = id || params.get('copy'); // the request to edit, or to repeat as a new one
+  const rfq = useLoad(source ? `/rfqs/${source}` : null);
   const error = businesses.error || products.error || rfq.error;
 
   if (error) return <ErrorNotice message={error} onRetry={() => { businesses.reload(); products.reload(); rfq.reload(); }} />;
-  if (!businesses.data || !products.data || (id && !rfq.data)) return <Spinner />;
+  if (!businesses.data || !products.data || (source && !rfq.data)) return <Spinner />;
   if (id && !rfq.data.can_edit) return <Navigate to={`/rfqs/${id}`} replace />;
 
-  const approved = businesses.data.filter((business) => business.kind === 'customer' && business.status === 'APPROVED');
-  if (!approved.length) {
+  const usable = businesses.data.filter((business) => business.kind === 'customer' && business.status !== 'REJECTED')
+    .sort((a, b) => (b.status === 'APPROVED') - (a.status === 'APPROVED'));
+  if (!usable.length) {
     return (
       <section className="panel empty-state">
-        <h2>Your business must be verified first</h2>
-        <p>Add your business and submit its documents. You can request quotations as soon as it is approved.</p>
-        <p><Link className="primary-button" to="/customer">Go to my businesses</Link></p>
+        <h2>Add your business first</h2>
+        <p>A quote request is made for a business. Add its details, then come back to say what you need.</p>
+        <p><Link className="primary-button" to="/businesses/new">Add business</Link></p>
       </section>
     );
   }
-  return <RfqForm key={id || 'new'} businesses={approved} products={products.data} rfq={id ? rfq.data : null} />;
+  return <RfqForm key={source || 'new'} businesses={usable} products={products.data} rfq={id ? rfq.data : null} copied={id ? null : rfq.data} />;
 }
 
-function RfqForm({ businesses, products, rfq }) {
+function RfqForm({ businesses, products, rfq, copied }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [values, setValues] = useState(() => (rfq
-    ? Object.fromEntries(['business_id', ...fields.map((f) => f.name)].map((name) => [name, rfq[name] ?? '']))
+  const start = rfq || copied;
+  const [values, setValues] = useState(() => (start
+    ? {
+      ...Object.fromEntries(['business_id', ...fields.map((f) => f.name)].map((name) => [name, start[name] ?? ''])),
+      ...(copied && { closes_on: dayFromNow(5), required_by: dayFromNow(20) }),
+    }
     : { business_id: businesses[0].id, ...deliveryOf(businesses[0]), closes_on: dayFromNow(5), required_by: dayFromNow(20), payment_terms: 'on_delivery', note: '' }));
-  const [items, setItems] = useState(() => (rfq
-    ? rfq.items.map(({ product_id, grade, quantity }) => newItem({ product_id, grade, quantity: String(Number(quantity)) }))
+  const [items, setItems] = useState(() => (start
+    ? start.items.map(({ product_id, grade, quantity }) => newItem({ product_id, grade, quantity: String(Number(quantity)) }))
     : [newItem({ product_id: products.find((p) => String(p.id) === params.get('product'))?.id ?? '' })]));
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -84,10 +91,15 @@ function RfqForm({ businesses, products, rfq }) {
     }
   };
 
+  const business = businesses.find((b) => String(b.id) === String(values.business_id));
+  const isVerified = business?.status === 'APPROVED';
   const productOptions = products.map((p) => ({ value: p.id, label: p.label }));
   return (
     <form className="page-stack form-page" onSubmit={save}>
       <div className="page-title-row"><div><h1>{rfq ? `Edit ${rfq.number}` : 'Request a quote'}</h1><p>Verified suppliers of these products receive your request. Your company name stays hidden until you place an order.</p></div></div>
+      {!isVerified && (
+        <div className="inline-alert warning-alert">{business?.legal_name} is not verified yet. You can save this as a draft now and send it after the verification. <Link to={`/businesses/${business?.id}`}>Open {business?.legal_name}</Link></div>
+      )}
       <ErrorNotice message={message} />
       <section className="panel panel-body">
         <h2>Products</h2>
@@ -121,8 +133,9 @@ function RfqForm({ businesses, products, rfq }) {
         </div>
       </section>
       <div className="form-actions">
-        <button className="primary-button form-first" value="send" disabled={saving}>{saving ? 'Saving…' : 'Send to suppliers'}</button>
-        <button className="secondary-button" value="draft" disabled={saving}>Save as draft</button>
+        {isVerified && <button className="primary-button form-first" value="send" disabled={saving}>{saving ? 'Saving…' : 'Send to suppliers'}</button>}
+        <button className={isVerified ? 'secondary-button' : 'primary-button'} value="draft" disabled={saving}>Save as draft</button>
+        <Link className="secondary-button form-last" to={rfq ? `/rfqs/${rfq.id}` : '/rfqs'}>Cancel</Link>
       </div>
     </form>
   );

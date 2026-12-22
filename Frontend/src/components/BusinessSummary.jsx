@@ -1,17 +1,20 @@
 import { formatDate, titleCase } from '../utils/format.js';
 import StatusPill from './StatusPill.jsx';
 
-export function BusinessFacts({ business }) {
+export function businessFacts(business) {
   const address = [business.address_line1, business.address_line2, business.city, business.state, business.pincode];
-  const facts = [
+  return [
     ['Account type', titleCase(business.kind)], ['Trade name', business.trade_name], ['Business type', business.business_type],
     ['PAN', business.pan], ['GSTIN', business.gstin || 'Not registered'], ['Registration number', business.registration_number],
     ['Email', business.contact_email], ['Mobile', business.contact_mobile], ['Address', address.filter(Boolean).join(', ')],
   ];
+}
+
+export function BusinessFacts({ business }) {
   return (
     <section className="panel panel-body">
       <h2>Business details</h2>
-      <dl className="facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
+      <dl className="facts">{businessFacts(business).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
     </section>
   );
 }

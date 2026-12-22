@@ -27,3 +27,15 @@ class BaseModel(db.Model, TimestampMixin):
                 value = str(value)  # exact; money must not go through float
             result[column.name] = value
         return result
+
+
+class HasImage:
+    """One photo on Cloudinary. Change it only through `app/utils/cloudinary_utils.py`."""
+
+    image_url = db.Column(db.String(500))
+    image_public_id = db.Column(db.String(255))  # never sent to the client
+
+    def to_dict(self):
+        result = super().to_dict()
+        del result["image_public_id"]
+        return result

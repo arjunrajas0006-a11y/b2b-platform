@@ -47,6 +47,10 @@ Create two Vercel projects from this repository. The database is on Neon and pho
 | 7. Confirm delivery, report the payment | Customer | Orders |
 | 8. Check the payment against the bank | Admin | Payments. The order then closes |
 
+Customers can prepare draft requests, and suppliers can list products, before step 1 is finished. They are sent or shown once the business is approved. Open requests also reach suppliers who are verified or list the product later.
+
+Enquiries and orders are not typed in by hand: an enquiry is a customer's request, and an order is an accepted quotation.
+
 ## Decisions
 
 | Question | Decision |

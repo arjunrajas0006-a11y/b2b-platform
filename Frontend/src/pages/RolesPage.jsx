@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, getErrorMessage } from '../api/client.js';
 import ErrorNotice from '../components/ErrorNotice.jsx';
+import ReportTools from '../components/ReportTools.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { hasPermission } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -11,7 +12,7 @@ import { titleCase } from '../utils/format.js';
 export default function RolesPage() {
   const { user } = useAuth();
   const toast = useToast();
-  const { data, error, reload } = useLoad('/manage/roles');
+  const { data, loading, error, reload } = useLoad('/manage/roles');
   const [saving, setSaving] = useState(false);
   const canEdit = hasPermission(user, 'roles.manage');
 
@@ -33,7 +34,11 @@ export default function RolesPage() {
 
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Roles & permissions</h1><p>{canEdit ? 'Changes apply immediately to everyone with the role.' : 'Only a super admin can change permissions.'}</p></div></div>
+      <div className="page-title-row"><div><h1>Roles & permissions</h1><p>{canEdit ? 'Changes apply immediately to everyone with the role.' : 'Only a super admin can change permissions.'}</p></div>
+        <ReportTools onRefresh={reload} loading={loading} report={() => ({ title: 'Roles and permissions', tables: [{
+          columns: [{ key: 'description', label: 'Permission' }, ...data.roles.map((role) => ({ key: role.name, label: titleCase(role.name), type: 'boolean' }))],
+          rows: data.permissions.map((p) => ({ description: p.description, ...Object.fromEntries(data.roles.map((role) => [role.name, role.permissions.includes(p.code)])) })),
+        }] })} /></div>
       <section className="panel table-scroll">
         <table className="data-table matrix">
           <thead><tr><th>Permission</th>{data.roles.map((role) => <th key={role.id} title={role.description}>{titleCase(role.name)}</th>)}</tr></thead>

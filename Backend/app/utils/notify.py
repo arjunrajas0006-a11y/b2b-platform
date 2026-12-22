@@ -8,10 +8,11 @@ from app.models.user import User
 from app.utils.mailer import send_email
 
 
-def notify_business(business, text, link):
+def notify_business(business, text, link, email=True):
     for member in business.members:
         db.session.add(Notification(user_id=member.user_id, text=text, link=link))
-        g.setdefault("emails", []).append((member.user.email, member.user.name, text, link))
+        if email:
+            g.setdefault("emails", []).append((member.user.email, member.user.name, text, link))
 
 
 def notify_staff(permission, text, link):

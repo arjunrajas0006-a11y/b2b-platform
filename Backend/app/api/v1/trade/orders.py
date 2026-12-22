@@ -2,12 +2,14 @@
 from datetime import timedelta
 
 from flask import Blueprint, abort, g, request
+from sqlalchemy import or_
 
 from app.extensions import db
+from app.models.business import Business
 from app.models.catalogue import Listing
 from app.models.order import (
     CANCELLED, DELIVERED, DISPATCHED, IN_FULFILMENT, ORDER_DOCUMENTS, PAYMENT_METHODS, SENT, SUPPLIER_CONFIRMED,
-    TRACKING_STATUSES, Invoice, Order, OrderDocument, Payment, Shipment,
+    TRACKING_STATUSES, Invoice, Order, OrderDocument, OrderItem, Payment, Shipment,
 )
 from app.models.rfq import PAYMENT_TERMS
 from app.utils import audit
@@ -15,7 +17,7 @@ from app.utils.decorators import login_required
 from app.utils.errors import RuleError, invalid
 from app.utils.fields import read_choice, read_date, read_number, read_text, today
 from app.utils.notify import commit, notify_business, notify_staff
-from app.utils.pagination import paginate_query
+from app.utils.pagination import paginate_query, search_term
 from app.utils.responses import success
 from app.utils.trade import can, my_ids
 from app.utils.uploads import save_document, send_document
@@ -104,6 +106,13 @@ def list_orders():
     query = Order.query.filter(scope)
     if status := request.args.get("status"):
         query = query.filter(Order.status == status)
+    if term := search_term():
+        digits = term.upper().removeprefix("PO-").lstrip("0")
+        query = query.filter(or_(
+            Order.id == (int(digits) if digits.isascii() and digits.isdigit() and len(digits) < 10 else 0),
+            Order.items.any(OrderItem.description.ilike(f"%{term}%", escape="\\")),
+            getattr(Order, party).has(Business.legal_name.ilike(f"%{term}%", escape="\\")),
+        ))
     items, meta = paginate_query(query.order_by(Order.id.desc()))
     return success([{**item.to_dict(), "party": getattr(item, party).legal_name} for item in items], meta=meta)
 

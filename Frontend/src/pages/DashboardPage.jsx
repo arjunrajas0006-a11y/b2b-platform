@@ -1,8 +1,9 @@
 import {
   Building2, CheckCircle2, ClipboardCheck, Clock, FileText, IndianRupee, PackageCheck, Percent, SearchX, Store, Truck, Users, Wallet,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import ErrorNotice from '../components/ErrorNotice.jsx';
+import ReportTools from '../components/ReportTools.jsx';
+import StatCards from '../components/StatCards.jsx';
 import { hasPermission } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
@@ -31,30 +32,24 @@ const tradeCards = [
 export default function DashboardPage() {
   const { user } = useAuth();
   const seesTrade = hasPermission(user, 'trade.view_all');
-  const { data, error, reload } = useLoad('/dashboard/summary');
+  const { data, loading, error, reload } = useLoad('/dashboard/summary');
   const trade = useLoad(seesTrade ? '/dashboard/trade' : null);
+  const report = () => {
+    const columns = [{ key: 'label', label: 'Figure' }, { key: 'value', label: 'Value' }];
+    const rows = (list, figures) => list.map(({ key, label, format = String }) => ({ label, value: format(figures[key]) }));
+    return { title: 'Dashboard', tables: [
+      ...(trade.data ? [{ heading: 'Trade', columns, rows: rows(tradeCards, trade.data) }] : []),
+      { heading: 'Businesses and accounts', columns, rows: rows(cards, data) },
+    ] };
+  };
   return (
     <div className="page-stack">
-      <div className="page-title-row"><div><h1>Dashboard</h1></div></div>
+      <div className="page-title-row"><div><h1>Dashboard</h1></div><ReportTools onRefresh={() => { reload(); trade.reload(); }} loading={loading || trade.loading} report={report} disabled={!data} /></div>
       <ErrorNotice message={error || trade.error} onRetry={() => { reload(); trade.reload(); }} />
-      {seesTrade && <><h2>Trade</h2><Cards cards={tradeCards} data={trade.data} /></>}
+      {seesTrade && <><h2>Trade</h2><StatCards cards={tradeCards} data={trade.data} /></>}
       <h2>Businesses and accounts</h2>
-      <Cards cards={cards} data={data} />
+      <StatCards cards={cards} data={data} />
       <p className="muted">Business totals include drafts that are not submitted yet.</p>
-    </div>
-  );
-}
-
-function Cards({ cards: list, data }) {
-  const { user } = useAuth();
-  return (
-    <div className="stats-grid">
-      {list.map(({ key, label, icon: Icon, to, permission, format = (value) => value.toLocaleString('en-IN') }) => {
-        const content = <><Icon size={20} /><span className="stat-value">{data ? format(data[key]) : '–'}</span><span className="stat-label">{label}</span></>;
-        return to && (!permission || hasPermission(user, permission))
-          ? <Link key={key} to={to} className="panel stat-card">{content}</Link>
-          : <div key={key} className="panel stat-card">{content}</div>;
-      })}
     </div>
   );
 }

@@ -1,14 +1,7 @@
 import { Edit3 } from 'lucide-react';
-import { formatDate, formatDay, formatMoney, formatQuantity, titleCase } from '../utils/format.js';
+import { describe, formatDate, formatDay, formatMoney, formatQuantity, titleCase } from '../utils/format.js';
 import ProductPhoto from './ProductPhoto.jsx';
 import StatusPill from './StatusPill.jsx';
-
-function describe(details) {
-  return Object.entries(details || {})
-    .filter(([, value]) => value !== null)
-    .map(([key, value]) => `${titleCase(key)}: ${Array.isArray(value) ? value.join(', ') || 'none' : value}`)
-    .join(' · ');
-}
 
 function Cell({ column, value, row }) {
   if (column.type === 'boolean') return <span className={`status-pill ${value ? 'status-approved' : 'status-draft'}`}>{value ? 'Yes' : 'No'}</span>;
@@ -24,18 +17,18 @@ function Cell({ column, value, row }) {
   return value;
 }
 
-/** `actions(row)` returns the content of an optional last column. */
+/** `actions(row)` returns the content of an optional last column. On a phone every row is shown as a card. */
 export default function DataTable({ rows, columns, loading, actions, emptyText = 'No records found' }) {
   if (loading && !rows?.length) return <div className="table-state"><span className="spinner" /> Loading…</div>;
   if (!rows?.length) return <div className="table-state">{emptyText}</div>;
   return (
     <div className="table-scroll" aria-busy={loading}>
-      <table className="data-table">
+      <table className="data-table stacks">
         <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}{actions && <th><span className="visually-hidden">Actions</span></th>}</tr></thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              {columns.map((c) => <td key={c.key}><Cell column={c} value={row[c.key]} row={row} /></td>)}
+              {columns.map((c) => <td key={c.key} data-label={c.label}><Cell column={c} value={row[c.key]} row={row} /></td>)}
               {actions && <td className="row-actions">{actions(row)}</td>}
             </tr>
           ))}

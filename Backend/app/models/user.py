@@ -1,10 +1,10 @@
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
-from app.models.base import BaseModel, utcnow
+from app.models.base import BaseModel, HasImage, utcnow
 
 
-class User(BaseModel):
+class User(HasImage, BaseModel):
     __tablename__ = "users"
     name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(255), unique=True, nullable=False)  # always stored in lower case
@@ -39,6 +39,7 @@ class User(BaseModel):
             "name": self.name,
             "email": self.email,
             "mobile": self.mobile,
+            "image_url": self.image_url,
             "is_active": self.is_active,
             "email_verified": self.email_verified_at is not None,
             "roles": self.role_names,

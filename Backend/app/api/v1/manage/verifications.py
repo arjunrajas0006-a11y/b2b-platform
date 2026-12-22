@@ -14,6 +14,8 @@ from app.models.business import (
 from app.utils import audit
 from app.utils.decorators import permission_required
 from app.utils.mailer import send_email
+from app.utils.matching import match_supplier
+from app.utils.notify import commit, notify_business
 from app.utils.pagination import paginate_query, search_term
 from app.utils.responses import failure, success
 from app.utils.uploads import send_document
@@ -99,7 +101,11 @@ def _move(business_id, new_status, note=None):
     except ValueError as exc:
         return failure(str(exc), 409)
     audit.record(f"business.{new_status.lower()}", "business", business.id, note=note)
-    db.session.commit()
+    if new_status in DECISIONS:  # _notify sends the email, which also has the reviewer's note
+        notify_business(business, f"{business.legal_name} {DECISIONS[new_status]}", f"/businesses/{business.id}", email=False)
+    if new_status == APPROVED:
+        match_supplier(business)
+    commit()
     if new_status in DECISIONS:
         _notify(business, new_status, note)
     return success(_staff_dict(business), "Verification updated")

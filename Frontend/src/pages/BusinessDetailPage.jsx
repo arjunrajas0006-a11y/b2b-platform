@@ -1,24 +1,29 @@
 import { useRef, useState } from 'react';
-import { Edit3 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Edit3, Trash2 } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, getErrorMessage, unwrap } from '../api/client.js';
 import { BusinessFacts, BusinessHistory } from '../components/BusinessSummary.jsx';
 import DocumentList from '../components/DocumentList.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
+import ReportTools from '../components/ReportTools.jsx';
 import Spinner from '../components/Spinner.jsx';
 import StatusPill from '../components/StatusPill.jsx';
 import { documentTypes } from '../config/resources.js';
 import { MAX_UPLOAD_MB } from '../config/app.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useAction } from '../hooks/useAction.js';
 import { useLoad } from '../hooks/useLoad.js';
+import { businessReport } from '../utils/reports.js';
 
 const labelOf = (type) => documentTypes.find((item) => item.value === type).label;
 
 export default function BusinessDetailPage() {
   const { id } = useParams();
-  const { data: business, error, reload, setData } = useLoad(`/businesses/${id}`);
+  const navigate = useNavigate();
+  const { data: business, error, loading, reload, setData } = useLoad(`/businesses/${id}`);
   const toast = useToast();
   const [submitting, setSubmitting] = useState(false);
+  const { busy: deleting, run } = useAction(() => navigate('/dashboard'));
 
   if (error && !business) return <ErrorNotice message={error} onRetry={reload} />;
   if (!business) return <Spinner />;
@@ -41,7 +46,13 @@ export default function BusinessDetailPage() {
     <div className="page-stack">
       <div className="page-title-row">
         <div><StatusPill status={business.status} /><h1>{business.legal_name}</h1></div>
-        {business.is_editable && <Link className="secondary-button" to={`/businesses/${id}/edit`}><Edit3 size={16} /> Edit details</Link>}
+        <div className="decision-actions">
+          <ReportTools onRefresh={reload} loading={loading} report={() => businessReport(business)} />
+          {business.is_editable && <Link className="secondary-button" to={`/businesses/${id}/edit`}><Edit3 size={16} /> Edit details</Link>}
+          {business.status === 'DRAFT' && (
+            <button className="danger-button" disabled={deleting} onClick={() => run(`Delete ${business.legal_name} and its documents?`, () => api.delete(`/businesses/${id}`))}><Trash2 size={16} /> Delete</button>
+          )}
+        </div>
       </div>
       {['NEEDS_INFORMATION', 'REJECTED'].includes(business.status) && lastNote && (
         <div className="inline-alert warning-alert"><strong>Note from the reviewer:</strong> {lastNote}</div>

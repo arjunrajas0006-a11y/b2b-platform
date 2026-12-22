@@ -2,6 +2,7 @@ from flask import Blueprint, g
 
 from app.extensions import db, limiter
 from app.utils import audit
+from app.utils.cloudinary_utils import remove_profile_photo, save_profile_photo
 from app.utils.decorators import login_required
 from app.utils.responses import failure, success
 from app.utils.validators import clean_person, json_body, password_error
@@ -25,6 +26,21 @@ def update_profile():
     g.current_user.name, g.current_user.mobile = name, mobile
     db.session.commit()
     return success(g.current_user.to_dict(), "Profile updated successfully")
+
+
+@bp.put("/profile/photo")
+@login_required
+@limiter.limit("30 per hour")
+def set_photo():
+    save_profile_photo(g.current_user)
+    return success(g.current_user.to_dict(), "Profile photo saved")
+
+
+@bp.delete("/profile/photo")
+@login_required
+def delete_photo():
+    remove_profile_photo(g.current_user)
+    return success(g.current_user.to_dict(), "Profile photo removed")
 
 
 @bp.post("/change-password")

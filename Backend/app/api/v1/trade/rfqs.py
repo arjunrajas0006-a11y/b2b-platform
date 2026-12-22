@@ -6,6 +6,7 @@ from datetime import timedelta
 from decimal import Decimal
 
 from flask import Blueprint, abort, g, request
+from sqlalchemy import or_
 
 from app.extensions import db
 from app.models.base import utcnow
@@ -17,14 +18,16 @@ from app.models.rfq import (
     RFQ_ACTIVE, SENT_TO_SUPPLIERS, SUBMITTED, UNDER_NEGOTIATION, WITHDRAWN,
     Quotation, QuotationItem, QuotationMessage, Rfq, RfqInvite, RfqItem,
 )
+from app.models.status import StatusEvent
 from app.utils import audit
 from app.utils.decorators import login_required, permission_required
 from app.utils.errors import RuleError, invalid
 from app.utils.fields import as_id, read_choice, read_date, read_number, read_text, today
+from app.utils.matching import invite, suppliers_for
 from app.utils.notify import commit, notify_business, notify_staff
-from app.utils.pagination import paginate_query
+from app.utils.pagination import paginate_query, search_term
 from app.utils.responses import success
-from app.utils.trade import acting_business_id, approved_business, can, my_ids
+from app.utils.trade import acting_business_id, can, my_ids, own_business, require_approved
 from app.utils.validators import PINCODE_RE, json_body
 
 bp = Blueprint("rfqs", __name__)
@@ -96,6 +99,7 @@ def _detail(rfq, side, invite=None):
         data["quotations"] = [q.to_dict() for q in rfq.quotations if q.status != WITHDRAWN]
         data["invited_count"] = len(rfq.invites)
         data["can_edit"] = side == "customer" and rfq.status == DRAFT
+        data["is_verified"] = rfq.business.status == APPROVED
     if side == "staff":
         data["invites"] = [
             {"id": i.id, "supplier": i.business.legal_name, "declined": i.declined_at is not None} for i in rfq.invites
@@ -111,6 +115,19 @@ def _quotable(rfq):
     return rfq.status in RFQ_ACTIVE and rfq.closes_on >= today()
 
 
+def _matches(term):
+    """Search by number (RFQ-00012 or 12), product or delivery city."""
+    like = {"escape": "\\"}
+    digits = term.upper().removeprefix("RFQ-").lstrip("0")
+    return or_(
+        Rfq.id == (int(digits) if digits.isascii() and digits.isdigit() and len(digits) < 10 else 0),
+        Rfq.delivery_city.ilike(f"%{term}%", **like),
+        Rfq.items.any(RfqItem.product.has(
+            or_(Product.name.ilike(f"%{term}%", **like), Product.group_name.ilike(f"%{term}%", **like))
+        )),
+    )
+
+
 # Requests
 
 @bp.get("")
@@ -123,6 +140,8 @@ def list_rfqs():
         query = RfqInvite.query.join(RfqInvite.rfq).filter(RfqInvite.business_id.in_(ids), Rfq.status != DRAFT)
         if status:
             query = query.filter(Rfq.status == status)
+        if term := search_term():
+            query = query.filter(_matches(term))
         invites, meta = paginate_query(query.order_by(RfqInvite.id.desc()))
         rows = []
         for invite in invites:
@@ -132,6 +151,7 @@ def list_rfqs():
                 "id": invite.id, "rfq_id": rfq.id, "business_id": invite.business_id, "number": rfq.number,
                 "summary": rfq.to_dict()["summary"], "place": rfq.delivery_city, "party": invite.business.legal_name,
                 "closes_on": rfq.closes_on.isoformat(), "status": rfq.status,
+                "is_quotable": _quotable(rfq),
                 "quotation_status": own.status if own else "DECLINED" if invite.declined_at else None,
             })
         return success(rows, meta=meta)
@@ -146,6 +166,8 @@ def list_rfqs():
     query = Rfq.query.filter(scope)
     if status:
         query = query.filter(Rfq.status == status)
+    if term := search_term():
+        query = query.filter(_matches(term))
     items, meta = paginate_query(query.order_by(Rfq.id.desc()))
     return success([{
         "id": r.id, "rfq_id": r.id, "number": r.number, "summary": r.to_dict()["summary"], "place": r.delivery_city,
@@ -165,8 +187,8 @@ def get_rfq(rfq_id):
 @permission_required("trade.buy")
 def create_rfq():
     data = json_body()
-    business = approved_business(data.get("business_id"), "customer")
-    rfq = Rfq(business_id=business.id, status=DRAFT)
+    business = own_business(data.get("business_id"), "customer")
+    rfq = Rfq(business=business, status=DRAFT)
     _fill(rfq, data)
     db.session.add(rfq)
     rfq.record_start(g.current_user)
@@ -230,27 +252,27 @@ def _fill(rfq, data):
 
 def _submit(rfq):
     """Publish the request to every verified supplier that lists one of its products."""
+    require_approved(rfq.business)
     rfq.change_status(OPEN, g.current_user)
     audit.record("rfq.submitted", "rfq", rfq.id)
-    suppliers = Business.query.filter(
-        Business.kind == "supplier", Business.status == APPROVED,
-        Business.id.in_(db.session.query(Listing.business_id).filter(
-            Listing.is_active, Listing.product_id.in_([item.product.id for item in rfq.items])
-        )),
-    ).all()
+    suppliers = suppliers_for(rfq)
     for supplier in suppliers:
-        _invite(rfq, supplier)
+        invite(rfq, supplier)
     if not suppliers:
         notify_staff("trade.manage", f"{rfq.number} has no matching supplier. Invite one.", f"/rfqs/{rfq.id}")
 
 
-def _invite(rfq, supplier):
-    rfq.invites.append(RfqInvite(business=supplier))
-    if rfq.status == OPEN:
-        rfq.change_status(SENT_TO_SUPPLIERS, g.current_user)
-    notify_business(
-        supplier, f"New enquiry {rfq.number} for {supplier.legal_name}", f"/rfqs/{rfq.id}?business_id={supplier.id}"
-    )
+@bp.delete("/<int:rfq_id>")
+@permission_required("trade.buy")
+def delete_rfq(rfq_id):
+    rfq, _ = _as("customer", rfq_id)
+    if rfq.status != DRAFT:
+        raise RuleError("Suppliers already received this request. Cancel it instead.")
+    StatusEvent.query.filter_by(entity_type="rfq", entity_id=rfq.id).delete()
+    audit.record("rfq.deleted", "rfq", rfq.id)
+    db.session.delete(rfq)
+    commit()
+    return success({"id": rfq_id}, "Draft deleted")
 
 
 @bp.post("/<int:rfq_id>/submit")
@@ -305,7 +327,7 @@ def invite_supplier(rfq_id):
     invalid({} if supplier else {"business_id": "Choose a verified supplier"})
     if any(invite.business_id == supplier.id for invite in rfq.invites):
         raise RuleError("This supplier is already invited.")
-    _invite(rfq, supplier)
+    invite(rfq, supplier)
     audit.record("rfq.supplier_invited", "rfq", rfq.id, supplier=supplier.legal_name)
     commit()
     return success(_detail(rfq, "staff"), "Supplier invited")

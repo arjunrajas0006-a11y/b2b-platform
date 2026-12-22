@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronDown, LockKeyhole, LogOut, Menu, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import Avatar from './Avatar.jsx';
 import NotificationBell from './NotificationBell.jsx';
-import { getInitials, titleCase } from '../utils/format.js';
+import { titleCase } from '../utils/format.js';
 
 export default function Topbar({ onMenu }) {
   const { user, logout } = useAuth();
@@ -28,7 +29,7 @@ export default function Topbar({ onMenu }) {
       <NotificationBell />
       <div className="profile-menu-wrap">
         <button className="profile-trigger" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen}>
-          <span className="avatar">{getInitials(user)}</span>
+          <Avatar user={user} />
           <span className="profile-trigger-copy"><strong>{user?.name}</strong><small>{titleCase(user?.role)}</small></span>
           <ChevronDown size={15} />
         </button>

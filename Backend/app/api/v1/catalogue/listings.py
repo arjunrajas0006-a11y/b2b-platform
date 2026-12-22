@@ -4,14 +4,17 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models.catalogue import Listing, Product, StockMovement
+from app.models.rfq import QuotationItem
 from app.utils import audit
-from app.utils.cloudinary_utils import remove_record_image, save_record_image
+from app.utils.cloudinary_utils import delete_image, remove_record_image, save_record_image
 from app.utils.decorators import permission_required
 from app.utils.errors import RuleError, invalid
 from app.utils.fields import as_id, read_number, read_text
+from app.utils.matching import match_supplier
+from app.utils.notify import commit
 from app.utils.pagination import paginate_query, search_term
 from app.utils.responses import success
-from app.utils.trade import approved_business, my_ids
+from app.utils.trade import my_ids, own_business
 from app.utils.validators import json_body
 
 bp = Blueprint("listings", __name__)
@@ -35,10 +38,10 @@ def list_listings():
 @permission_required("trade.sell")
 def create_listing():
     data = json_body()
-    business = approved_business(data.get("business_id"), "supplier")
+    business = own_business(data.get("business_id"), "supplier")
     product = Product.query.filter_by(id=as_id(data.get("product_id")), is_active=True).first()
     invalid({} if product else {"product_id": "Choose a product"})
-    listing = Listing(business_id=business.id, product_id=product.id, stock=0)
+    listing = Listing(business=business, product=product, stock=0)
     return _save(listing, data, "listing.created", 201)
 
 
@@ -65,6 +68,21 @@ def delete_listing_image(listing_id):
     return success(listing.to_dict(), "Photo removed")
 
 
+@bp.delete("/<int:listing_id>")
+@permission_required("trade.sell")
+def delete_listing(listing_id):
+    listing = _mine().filter_by(id=listing_id).with_for_update().first_or_404()
+    if QuotationItem.query.filter_by(listing_id=listing.id).first():
+        raise RuleError("A quotation uses this product, so it cannot be deleted. Edit it and turn off enquiries instead.")
+    photo = listing.image_public_id
+    StockMovement.query.filter_by(listing_id=listing.id).delete()
+    audit.record("listing.deleted", "listing", listing.id, product=listing.product.label)
+    db.session.delete(listing)
+    db.session.commit()
+    delete_image(photo)
+    return success({"id": listing_id}, "Product removed")
+
+
 def _save(listing, data, action, status):
     errors = {}
     grade = read_text(data, "grade", errors, "Grade", 120, required=False)
@@ -84,7 +102,8 @@ def _save(listing, data, action, status):
     if stock != listing.stock:
         listing.move_stock(stock - listing.stock, "Updated by supplier", g.current_user)
     audit.record(action, "listing", listing.id, price=str(price), old_price=str(old_price) if old_price else None)
-    db.session.commit()
+    match_supplier(listing.business)
+    commit()
     return success(listing.to_dict(), "Listing saved", status)
 
 

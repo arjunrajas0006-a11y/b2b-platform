@@ -5,6 +5,7 @@ import { BusinessFacts, BusinessHistory } from '../components/BusinessSummary.js
 import DocumentList from '../components/DocumentList.jsx';
 import ErrorNotice from '../components/ErrorNotice.jsx';
 import FormField from '../components/FormField.jsx';
+import ReportTools from '../components/ReportTools.jsx';
 import Spinner from '../components/Spinner.jsx';
 import StatusPill from '../components/StatusPill.jsx';
 import { hasPermission } from '../config/navigation.js';
@@ -12,20 +13,24 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 import { titleCase } from '../utils/format.js';
+import { businessReport } from '../utils/reports.js';
 
 const noteField = { name: 'note', label: 'Note to the business', type: 'textarea', maxLength: 2000, hint: 'Required when rejecting or requesting information. The business can read it.' };
 
 export default function VerificationDetailPage() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { data: business, error, reload, setData } = useLoad(`/manage/verifications/${id}`);
+  const { data: business, error, loading, reload, setData } = useLoad(`/manage/verifications/${id}`);
   if (error && !business) return <ErrorNotice message={error} onRetry={reload} />;
   if (!business) return <Spinner />;
   return (
     <div className="page-stack">
       <div className="page-title-row">
         <div><StatusPill status={business.status} /><h1>{business.legal_name}</h1></div>
-        <Link className="secondary-button" to="/manage/verifications">All verifications</Link>
+        <div className="decision-actions">
+          <ReportTools onRefresh={reload} loading={loading} report={() => businessReport(business)} />
+          <Link className="secondary-button" to="/manage/verifications">All verifications</Link>
+        </div>
       </div>
       {business.same_gstin.length > 0 && (
         <div className="inline-alert warning-alert">
