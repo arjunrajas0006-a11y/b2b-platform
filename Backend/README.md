@@ -26,7 +26,7 @@ Flask, SQLAlchemy, PostgreSQL. Needs Python 3.12 or newer. Run all commands in t
 3. `.venv\Scripts\python -m scripts.copy_to_neon` creates the tables in Neon and copies all rows. The local data is not changed.
 4. In `.env`, set `DATABASE_URL` to the Neon address, remove `NEON_DATABASE_URL`, and restart the backend.
 
-Uploaded documents are files, not rows: they stay in `UPLOAD_FOLDER`. Never point `TEST_DATABASE_URL` at real data.
+Never point `TEST_DATABASE_URL` at real data.
 
 ## Run
 
@@ -64,10 +64,10 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg://postgres:PASSWORD@localhost:5432/
 - Change stock only together with a `StockMovement`.
 - Raise `RuleError` when a business rule is broken; it rolls back and returns the message.
 - Public product photos go to Cloudinary through `app/utils/cloudinary_utils.py`. Private documents never do.
-- Never return `storage_key` or serve `UPLOAD_FOLDER` directly.
+- Private documents are stored in `stored_files`. Never return `storage_key`, and read content only through `uploads.py`.
 
 ## Production notes
 
 Run behind Nginx with HTTPS and a WSGI server, not `run.py`. Set `APP_ENV=production`, the mail settings,
 `TRUSTED_PROXIES=1`, and `RATELIMIT_STORAGE_URI` to Redis when using more than one worker.
-Back up both the database and `UPLOAD_FOLDER`.
+Back up the database. It also holds the private documents.

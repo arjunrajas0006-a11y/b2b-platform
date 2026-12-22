@@ -7,9 +7,9 @@ from app.extensions import mail
 
 
 def send_email(recipient, subject, body):
-    """Send in the background, so slow or failing SMTP neither delays nor breaks the request."""
+    """Send in the background where possible, so slow or failing SMTP neither delays nor breaks the request."""
     app = current_app._get_current_object()
-    if app.testing:
+    if app.testing or app.config["SERVERLESS"]:
         _deliver(app, recipient, subject, body)
     else:
         Thread(target=_deliver, args=(app, recipient, subject, body), daemon=True).start()

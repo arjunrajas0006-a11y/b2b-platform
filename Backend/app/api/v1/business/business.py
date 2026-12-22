@@ -117,13 +117,9 @@ def upload_document(business_id):
         return failure(str(exc), 400)
     document = BusinessDocument(type=document_type, uploaded_by=g.current_user.id, **stored)
     business.documents.append(document)
-    try:
-        db.session.flush()
-        audit.record("document.uploaded", "business", business.id, document_id=document.id, type=document_type)
-        db.session.commit()
-    except Exception:
-        delete_document(stored["storage_key"])
-        raise
+    db.session.flush()
+    audit.record("document.uploaded", "business", business.id, document_id=document.id, type=document_type)
+    db.session.commit()
     return success(document.to_dict(), "Document uploaded", 201)
 
 
@@ -143,9 +139,8 @@ def remove_document(business_id, document_id):
     if not business.is_editable:
         return _locked_response()
     document = BusinessDocument.query.filter_by(id=document_id, business_id=business.id).first_or_404()
-    key = document.storage_key
     audit.record("document.deleted", "business", business.id, document_id=document.id, type=document.type)
+    delete_document(document.storage_key)
     db.session.delete(document)
     db.session.commit()
-    delete_document(key)
     return success({"id": document_id}, "Document deleted")

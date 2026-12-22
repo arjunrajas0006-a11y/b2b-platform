@@ -36,7 +36,7 @@ export default function ListingsPage() {
     { name: 'min_quantity', label: 'Minimum order', type: 'text', required: true, inputMode: 'decimal' },
     { name: 'stock', label: 'Stock available now', type: 'text', required: true, inputMode: 'decimal' },
     { name: 'location', label: 'Stock location', type: 'text', required: true, maxLength: 100 },
-    { name: 'image_url', label: 'Photo of your goods', type: 'photo', hint: 'Customers see it with your quotation. JPG, PNG or WEBP, up to 10 MB' },
+    { name: 'image_url', label: 'Photo of your goods', type: 'photo', hint: 'Customers see it with your quotation. JPG, PNG or WEBP, up to 4 MB' },
     { name: 'is_active', label: 'Receive enquiries for this product', type: 'checkbox', editOnly: true },
   ];
   const save = async (values) => {

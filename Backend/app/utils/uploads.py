@@ -1,9 +1,15 @@
-"""Private document storage. Files are only ever returned by permission-checked endpoints."""
+"""Private documents, stored in the database. They are only ever returned by permission-checked endpoints.
+
+A folder would not work on Vercel, where the disk is lost after a request.
+"""
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
 
 from flask import current_app, send_file
+
+from app.extensions import db
+from app.models.document import StoredFile
 
 SIGNATURES = (
     (b"%PDF-", "pdf", "application/pdf"),
@@ -30,12 +36,10 @@ def read_upload(file_storage, extensions):
 
 
 def save_document(file_storage, folder):
-    """Store a private document and return its metadata."""
+    """Add a private document to the current transaction and return its metadata."""
     content, extension, content_type = read_upload(file_storage, ("pdf", "jpg", "png"))
     key = f"{folder}/{uuid4().hex}.{extension}"
-    path = _path(key)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
+    db.session.add(StoredFile(key=key, content=content))
 
     stem = Path(file_storage.filename.replace("\\", "/").replace("\x00", "")).stem[:200] or "document"
     return {
@@ -44,18 +48,15 @@ def save_document(file_storage, folder):
 
 
 def delete_document(key):
-    _path(key).unlink(missing_ok=True)
+    """Remove the content in the current transaction."""
+    StoredFile.query.filter_by(key=key).delete()
 
 
 def send_document(document):
     response = send_file(
-        BytesIO(_path(document.storage_key).read_bytes()),
+        BytesIO(db.get_or_404(StoredFile, document.storage_key).content),
         mimetype=document.content_type, as_attachment=True, download_name=document.file_name,
     )
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
-
-
-def _path(key):
-    return Path(current_app.config["UPLOAD_FOLDER"]) / key

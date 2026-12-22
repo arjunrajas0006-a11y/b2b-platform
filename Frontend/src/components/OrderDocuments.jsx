@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { api, getErrorMessage, unwrap } from '../api/client.js';
+import { MAX_UPLOAD_MB } from '../config/app.js';
 import { orderDocumentTypes } from '../config/resources.js';
 import { useToast } from '../context/ToastContext.jsx';
 import DocumentList from './DocumentList.jsx';
@@ -12,6 +13,7 @@ export default function OrderDocuments({ order, onChange }) {
 
   const upload = async (event) => {
     event.preventDefault();
+    if (file.current.files[0].size > MAX_UPLOAD_MB * 1024 * 1024) { toast(`The file is too large. The limit is ${MAX_UPLOAD_MB} MB`, 'error'); return; }
     const form = new FormData();
     form.append('type', type);
     form.append('file', file.current.files[0]);
@@ -39,7 +41,7 @@ export default function OrderDocuments({ order, onChange }) {
           <div className="form-field">
             <label htmlFor="order-document-file">File</label>
             <input id="order-document-file" ref={file} type="file" accept=".pdf,.jpg,.jpeg,.png" required disabled={busy} />
-            <p className="field-hint">PDF, JPG or PNG, up to 10 MB. Both sides can see it.</p>
+            <p className="field-hint">PDF, JPG or PNG, up to {MAX_UPLOAD_MB} MB. Both sides can see it.</p>
           </div>
           <button className="secondary-button" disabled={busy}>{busy ? 'Uploading…' : 'Upload'}</button>
         </form>

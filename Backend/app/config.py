@@ -26,6 +26,8 @@ def database_url(name):
 
 class Config:
     APP_NAME = "B2B Platform"
+    # Vercel stops the server after the response, so nothing may run in the background there.
+    SERVERLESS = bool(os.getenv("VERCEL"))
     APP_ENV = os.getenv("APP_ENV", "production").strip().lower()
     SECRET_KEY = os.getenv("SECRET_KEY", "")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
@@ -45,11 +47,11 @@ class Config:
         if origin.strip()
     ]
 
-    UPLOAD_FOLDER = str(BACKEND_DIR / os.getenv("UPLOAD_FOLDER", "instance/uploads"))
-    MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "10"))
+    # Vercel refuses requests above 4.5 MB. Also change MAX_UPLOAD_MB in Frontend/src/config/app.js.
+    MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "4"))
     MAX_CONTENT_LENGTH = MAX_UPLOAD_MB * 1024 * 1024 + 64 * 1024  # allow for the multipart envelope
 
-    # Public product photos. Private documents stay in UPLOAD_FOLDER.
+    # Public product photos. Private documents are stored in the database.
     CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
     CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip()
     CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip()

@@ -36,9 +36,8 @@ class TestConfig(Config):
 
 
 @pytest.fixture(scope="session")
-def app(tmp_path_factory):
+def app():
     assert make_url(URL).database.endswith("_test"), "Refusing to erase a database not ending in _test"
-    TestConfig.UPLOAD_FOLDER = str(tmp_path_factory.mktemp("uploads"))
     app = create_app(TestConfig)
     with app.app_context():
         upgrade()  # builds the schema through the real migrations

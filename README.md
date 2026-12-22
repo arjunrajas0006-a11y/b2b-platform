@@ -20,6 +20,20 @@
 | Online payment provider, partial deliveries, returns, support tickets | Next |
 | Finance, tenders, business intelligence | Later, separate scope |
 
+## Deploy on Vercel
+
+Create two Vercel projects from this repository. The database is on Neon and photos are on Cloudinary.
+
+| Project | Root Directory | Environment variables |
+| --- | --- | --- |
+| Backend | `Backend` | Everything in `Backend/.env.example`, with `APP_ENV=production`, `TRUSTED_PROXIES=1` and `FRONTEND_ORIGIN` set to the frontend address |
+| Frontend | `Frontend` | `VITE_API_BASE_URL=https://<backend>.vercel.app/api/v1` |
+
+- `Backend/vercel.json` runs the API in Cleveland (`cle1`), next to a Neon database in `us-east-2`. Change it if the database moves.
+- Migrations do not run on Vercel. Run `flask --app run db upgrade` locally, with `DATABASE_URL` set to Neon, before you push a change that needs one.
+- Redeploy a project after changing its environment variables.
+- With `RATELIMIT_STORAGE_URI=memory://` every server instance counts requests separately. Use Redis for strict limits.
+
 ## How a trade works
 
 | Step | Who | Where |

@@ -18,7 +18,7 @@ from app.utils.notify import commit, notify_business, notify_staff
 from app.utils.pagination import paginate_query
 from app.utils.responses import success
 from app.utils.trade import can, my_ids
-from app.utils.uploads import delete_document, save_document, send_document
+from app.utils.uploads import save_document, send_document
 from app.utils.validators import json_body
 
 bp = Blueprint("orders", __name__)
@@ -269,14 +269,10 @@ def upload(order_id):
         stored = save_document(request.files.get("file"), f"order-{order.id}")
     except ValueError as exc:
         raise RuleError(str(exc), 400) from None
-    try:
-        order.documents.append(OrderDocument(type=kind, uploaded_by=g.current_user.id, **stored))
-        db.session.flush()
-        others = [name for name in ("customer", "supplier") if name != side]
-        return _finish(order, side, f"{ORDER_DOCUMENTS[kind]} uploaded", "document_uploaded", others, type=kind)
-    except Exception:
-        delete_document(stored["storage_key"])
-        raise
+    order.documents.append(OrderDocument(type=kind, uploaded_by=g.current_user.id, **stored))
+    db.session.flush()
+    others = [name for name in ("customer", "supplier") if name != side]
+    return _finish(order, side, f"{ORDER_DOCUMENTS[kind]} uploaded", "document_uploaded", others, type=kind)
 
 
 @bp.get("/<int:order_id>/documents/<int:document_id>/download")

@@ -8,6 +8,7 @@ import ErrorNotice from '../components/ErrorNotice.jsx';
 import Spinner from '../components/Spinner.jsx';
 import StatusPill from '../components/StatusPill.jsx';
 import { documentTypes } from '../config/resources.js';
+import { MAX_UPLOAD_MB } from '../config/app.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useLoad } from '../hooks/useLoad.js';
 
@@ -77,6 +78,7 @@ function UploadForm({ businessId, suggested, onUploaded }) {
 
   const upload = async (event) => {
     event.preventDefault();
+    if (fileInput.current.files[0].size > MAX_UPLOAD_MB * 1024 * 1024) { toast(`The file is too large. The limit is ${MAX_UPLOAD_MB} MB`, 'error'); return; }
     const form = new FormData();
     form.append('type', type);
     form.append('file', fileInput.current.files[0]);
@@ -102,7 +104,7 @@ function UploadForm({ businessId, suggested, onUploaded }) {
       <div className="form-field">
         <label htmlFor="document-file">File</label>
         <input id="document-file" ref={fileInput} type="file" accept=".pdf,.jpg,.jpeg,.png" required disabled={uploading} />
-        <p className="field-hint">PDF, JPG or PNG, up to 10 MB</p>
+        <p className="field-hint">PDF, JPG or PNG, up to {MAX_UPLOAD_MB} MB</p>
       </div>
       <button className="secondary-button" disabled={uploading}>{uploading ? 'Uploading…' : 'Upload'}</button>
     </form>
