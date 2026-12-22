@@ -34,6 +34,10 @@ def create_app(config_object=Config):
     _register_jwt_handlers()
     _register_error_handlers(app)
 
+    @app.get("/")
+    def index():
+        return jsonify({"success": True, "message": f"{app.config['APP_NAME']} API is running. The website has its own address."})
+
     @app.get("/api/v1/health")
     def health():
         return jsonify({"success": True, "service": "b2b-platform-api"})

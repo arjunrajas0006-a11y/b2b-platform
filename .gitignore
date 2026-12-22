@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+!Frontend/.env.production
 .venv/
 env/
 instance/
