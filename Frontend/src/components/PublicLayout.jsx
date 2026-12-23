@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { APP_NAME, CONTACT } from '../config/app.js';
+import { APP_NAME, CONTACT, DEVELOPER } from '../config/app.js';
 import { categories, groupPath } from '../config/materials.js';
 import { homePath } from '../config/navigation.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -62,7 +62,10 @@ export default function PublicLayout({ title, compact, children }) {
             </ul>
           </div>
         </div>}
-        <p>© {new Date().getFullYear()} {APP_NAME} · <Link to="/photo-credits">Photo credits</Link></p>
+        <div className="footer-bottom">
+          <p>© {new Date().getFullYear()} {APP_NAME} · <Link to="/photo-credits">Photo credits</Link></p>
+          <p>Developed by <strong>{DEVELOPER}</strong></p>
+        </div>
       </footer>
     </div>
   );

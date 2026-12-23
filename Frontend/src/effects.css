@@ -121,6 +121,11 @@ h2, .public-site h3 { font-weight: 700; }
 .back-to-top > * { grid-area: 1 / 1; }
 .back-to-top circle { fill: none; stroke: currentColor; stroke-width: 2.5; transform: rotate(-90deg); transform-origin: center; }
 
+/* Below this width the button would cover the last line of the footer. */
+@media (max-width: 1330px) { .public-footer { padding-bottom: 88px; } }
+/* Login and register are short, so they do without the button. */
+body:has(.public-footer.compact) .back-to-top { display: none; }
+
 @keyframes char-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }

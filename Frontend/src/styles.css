@@ -263,6 +263,8 @@ a.stat-card:hover, a.business-card:hover { border-color: var(--accent); }
 .public-footer li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .public-footer a { color: inherit; text-decoration: none; }
 .public-footer a:hover { text-decoration: underline; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; }
+.footer-bottom strong { font-weight: 600; color: #fff; }
 
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
